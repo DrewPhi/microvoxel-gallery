@@ -1,0 +1,7 @@
+@font-face{font-family:Source;src:url(media/source-code-pro.ttf);font-weight:200 900;font-display:swap}
+body{font-family:Source,monospace;background:#252529;color:#fff}
+header{border-bottom:3px solid;border-image:linear-gradient(90deg,#faff75,white) 1}
+a,p,figcaption{color:#d3d1d9}
+b,.on,a:hover{color:#f9fbb1}
+h1{font-weight:700}
+nav a:first-child{color:#c3a5ff}

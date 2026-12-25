@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MicroVoxel — Earth 6.8</title>
 <meta name="description" content="Fly, dig and explore a procedural world made of 6.25 cm voxels. Download the MicroVoxel Earth desktop preview for Windows, macOS and Linux.">
-<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/earth68/canyon.jpg">
-<link rel="icon" href="mark.svg">
-<link rel="preload" href="media/lato.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="earth.css">
-<script defer src="earth.js"></script>
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/wildLaunch/spires.jpg">
+<link rel="icon" href="mark.svg?v=2">
+<link rel="preload" href="media/source-code-pro.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="earth.css?v=2">
+<script defer src="earth.js?v=2"></script>
 </head>
 <body id="top">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -17,45 +17,67 @@
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
 </svg>
+<canvas id="lines" aria-hidden="true"></canvas>
 <header>
-<img id="scene" fetchpriority="high" src="earth68/canyon.jpg" alt="Sunlit red rock formations rising above a forested valley">
 <nav>
-<a class="brand" href="#top"><img src="mark.svg" alt="">MicroVoxel</a>
-<a href="#gallery">Gallery</a><a href="#guide">How to play</a>
+<a class="brand" href="https://drewphi.github.io/"><img src="mark.svg?v=2" alt="">Drew Steindl</a>
+<a href="#destruction">Destruction</a><a href="#gallery">Gallery</a><a href="#guide">Controls</a>
 <a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/tree/6.8-changes">GitHub ↗</a>
 <a class="outline" href="#downloads">Download <svg><use href="#down"/></svg></a>
 </nav>
+<div class="intro">
 <div class="hero">
-<div class="label"><i></i> Earth 6.8 &nbsp; / &nbsp; Desktop preview</div>
+<div class="label">Earth 6.8 <em>/</em> Desktop preview</div>
 <h1>MicroVoxel</h1>
-<p>A flight sandbox built from 6.25 cm voxels. Explore a new world with every seed, from the forest floor to the flight deck.</p>
-<div class="actions"><a class="button" href="#downloads"><svg><use href="#down"/></svg> Download free</a><a href="#gallery">View gallery <svg><use href="#arrow"/></svg></a></div>
+<p>Fly across a procedural world built from <strong>6.25 cm blocks</strong>. Land in a meadow, cut down a tree or blast a crater into the hillside.</p>
+<div class="actions"><a class="button" href="#downloads"><svg><use href="#down"/></svg> Download free</a><a href="#gallery">Gallery <svg><use href="#arrow"/></svg></a></div>
 </div>
-<div class="strip">
-<span class="label"><b id="count">01</b> / 05</span>
-<div id="ticks" aria-hidden="true"></div>
-<span id="place" aria-live="polite">Red rock canyon</span>
+<figure>
+<img id="scene" fetchpriority="high" src="wildLaunch/spires.jpg" alt="Alpine spires above a deep green valley">
+<figcaption class="strip">
+<span id="count">01</span><span id="place" aria-live="polite">Alpine spires</span>
 <button id="prev" aria-label="Previous landscape"><svg class="back"><use href="#arrow"/></svg></button>
 <button id="next" aria-label="Next landscape"><svg><use href="#arrow"/></svg></button>
+</figcaption>
+</figure>
 </div>
 </header>
 <main>
+<section id="destruction">
+<div class="text">
+<div class="label">01 <em>/</em> Destruction</div>
+<h2>Timber!</h2>
+<p>Cut through the trunk and the whole crown comes down. In this grove, felling one tree freed <strong>68,042 voxels</strong>.</p>
+<p>Drag across the scene to compare. Switch to the excavation to see the pit and the new stone wall.</p>
+<div class="modes"><button aria-pressed="true" data-frame="felled">Fell tree</button><button aria-pressed="false" data-frame="dug">Excavate</button></div>
+</div>
+<figure>
+<div class="compare">
+<img src="media/felled.png" id="result" alt="Stump left behind in a wildflower meadow">
+<img src="media/grove.png" class="original" alt="An intact evergreen in the same meadow">
+<span class="before">Before</span><span class="after">After</span>
+<div class="divider" aria-hidden="true"><b>↔</b></div>
+<input type="range" min="0" max="100" value="49" aria-label="Percentage of original scene shown">
+</div>
+<figcaption>Earth · Seed 2715813613 <a id="full" href="media/felled.png">View result ↗</a></figcaption>
+</figure>
+</section>
 <section id="gallery">
-<div class="label">In-engine captures</div>
+<div class="label">02 <em>/</em> In-engine captures</div>
 <div class="row"><h2>Across Earth</h2><a href="highlights.html">Full gallery <svg><use href="#arrow"/></svg></a></div>
 <div class="grid">
-<a href="media/cliffs.png"><img loading="lazy" src="media/cliffs.png" alt="Sea cliffs"><span>Sea cliffs</span></a>
-<a href="media/lake.png"><img loading="lazy" src="media/lake.png" alt="Lakeside wildflowers"><span>Wildflowers</span></a>
-<a href="wildLaunch/autumn.jpg"><img loading="lazy" src="wildLaunch/autumn.jpg" alt="Autumn forest"><span>Autumn forest</span></a>
-<a href="media/pilot.png"><img loading="lazy" src="media/pilot.png" alt="DA62 cockpit"><span>DA62 cockpit</span></a>
-<a href="earth68/fjord.jpg"><img loading="lazy" src="earth68/fjord.jpg" alt="Glacial fjord"><span>Glacial fjord</span></a>
+<a href="extranew/000056.png"><img loading="lazy" src="extranew/000056.png" alt="Lupine valley"><span>Lupine valley</span></a>
+<a href="extranew/000013.png"><img loading="lazy" src="extranew/000013.png" alt="Ice fields"><span>Ice fields</span></a>
+<a href="media/glade.png"><img loading="lazy" src="media/glade.png" alt="Forest floor"><span>Forest floor</span></a>
+<a href="extranew/000021.png"><img loading="lazy" src="extranew/000021.png" alt="Autumn peaks"><span>Autumn peaks</span></a>
+<a href="thirdHD/000078.png"><img loading="lazy" src="thirdHD/000078.png" alt="Glacial fjord"><span>Glacial fjord</span></a>
 </div>
 <p class="fine">Selected views from development builds. Terrain and vegetation vary by version.</p>
 </section>
 <section id="guide">
 <div>
-<div class="label">How to play</div>
-<h2>Pick a starting point</h2>
+<div class="label">03 <em>/</em> Controls</div>
+<h2>How to play</h2>
 <p>Enter a seed or leave it blank for a random world. Choose your gear, set the resolution and hit <strong>Go</strong>. Keep the seed to revisit the landscape. Edits last until you quit.</p>
 <h3>Wilderness</h3>
 <p>Click to capture the mouse. Use <kbd>WASD</kbd> to move, <kbd>F</kbd> to switch between walking and free flight, and <kbd>Esc</kbd> to release the mouse.</p>
@@ -65,10 +87,10 @@
 <p><kbd>Shift</kbd> / <kbd>Ctrl</kbd> adjust power. Use <kbd>W S</kbd> for pitch, <kbd>A D</kbd> for roll, <kbd>Q E</kbd> to steer and <kbd>C</kbd> to switch cameras.</p>
 <div class="links"><a href="media/runway.png">Plains · seed 44 ↗</a><a href="media/runway12345.png">Coast · seed 12345 ↗</a></div>
 </div>
-<img loading="lazy" src="media/menu.png" alt="MicroVoxel Earth launcher showing seed, spawn, tool, bomb strength and resolution choices">
+<figure><img loading="lazy" src="media/pilot.png" alt="DA62 cockpit on the runway"><figcaption>DA62 · Seed 44 <a href="media/menu.png">Launcher ↗</a></figcaption></figure>
 </section>
 <section id="downloads">
-<div class="label"><i></i> Earth 6.8 &nbsp; / &nbsp; Desktop preview</div>
+<div class="label">04 <em>/</em> Desktop preview</div>
 <h2>Download MicroVoxel</h2>
 <p>Each download includes the game and launcher. Download again to get the latest build. You’ll need a compatible graphics processor and up-to-date drivers. Try 960 × 540 first on integrated graphics.</p>
 <div class="systems">
@@ -94,7 +116,7 @@
 <div class="links"><a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest">Release notes ↗</a><a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest/download/SHA256SUMS">SHA-256 checksums</a></div>
 </section>
 </main>
-<footer><a class="brand" href="#top"><img src="mark.svg" alt="">MicroVoxel</a><a href="highlights.html">Gallery archive</a><a href="#top">Back to top ↑</a></footer>
+<footer><a class="brand" href="#top"><img src="mark.svg?v=2" alt="">MicroVoxel</a><a href="highlights.html">Gallery archive</a><a href="#top">Back to top ↑</a></footer>
 <dialog aria-label="Gallery viewer">
 <img alt=""><div><button aria-label="Previous capture">←</button><span aria-live="polite"></span><button aria-label="Next capture">→</button><button aria-label="Close gallery">×</button></div>
 </dialog>
