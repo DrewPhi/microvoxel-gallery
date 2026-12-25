@@ -1,10 +1,102 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Earth in voxels · MicroVoxel</title>
-<style>
-*{box-sizing:border-box}body{background:#101514;color:#f2f4ee;font:16px system-ui;margin:auto;max-width:1600px;padding:0 4vw 6vw}nav,header{display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap}header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #38403e}b{letter-spacing:.13em;font-size:13px}a{color:#abb9b2;text-decoration:none}nav a{font-size:14px;padding:6px 0}.on,a:hover{color:#bef2ca;border-bottom:1px solid}h1{font-size:clamp(32px,5vw,70px);letter-spacing:-.05em;font-weight:500;margin:5vh 0 10px}p{color:#abb9b2;line-height:1.5;margin:0 0 32px}main,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.survey{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}img{width:100%;aspect-ratio:16/9;display:block;background:#202624}figure{margin:0 0 22px;position:relative}figcaption{font-size:14px;margin-top:9px}span{position:absolute;top:10px;left:10px;background:#101514df;padding:5px 10px;border-radius:4px;font-size:13px}section{grid-column:1/-1;border-top:1px solid #38403e;padding-top:16px}section p{margin-bottom:10px}@media(max-width:760px){main,.pair{grid-template-columns:1fr;gap:8px}.pair figure{margin:0}section{margin-bottom:22px}}
-</style><header><b>MICROVOXEL　/　6.8</b><nav><a href="wild.html">Wildlands</a><a href="index.html" class="on">Highlights</a><a href="compare.html" class="">Before & after</a><a href="survey.html" class="">84 seeds</a><a href="biomes.html">Ecology</a><a href="atlas.html">Ecology survey</a><a href="climates.html">Climates</a></nav></header><h1>Earth in voxels</h1><p>Six landscapes generated in MicroVoxel. Native 6.25 cm voxels • 6 km views. Select any image to open it at full size.</p><main class="index"><figure><a href="earth68/fjord.jpg"><img loading="lazy" alt="Fjord" src="earth68/fjord.jpg"></a><figcaption>Fjord</figcaption></figure>
-<figure><a href="earth68/divide.jpg"><img loading="lazy" alt="Divide" src="earth68/divide.jpg"></a><figcaption>Divide</figcaption></figure>
-<figure><a href="earth68/forest.jpg"><img loading="lazy" alt="Forest" src="earth68/forest.jpg"></a><figcaption>Forest</figcaption></figure>
-<figure><a href="earth68/estuary.jpg"><img loading="lazy" alt="Estuary" src="earth68/estuary.jpg"></a><figcaption>Estuary</figcaption></figure>
-<figure><a href="earth68/plains.jpg"><img loading="lazy" alt="Plains" src="earth68/plains.jpg"></a><figcaption>Plains</figcaption></figure>
-<figure><a href="earth68/canyon.jpg"><img loading="lazy" alt="Canyon" src="earth68/canyon.jpg"></a><figcaption>Canyon</figcaption></figure>
-</main></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroVoxel — Earth 6.8</title>
+<meta name="description" content="Fly, dig and explore a procedural world made of 6.25 cm voxels. Download the MicroVoxel Earth desktop preview for Windows, macOS and Linux.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/earth68/canyon.jpg">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="media/lato.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="earth.css">
+<script defer src="earth.js"></script>
+</head>
+<body id="top">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+</svg>
+<header>
+<img id="scene" fetchpriority="high" src="earth68/canyon.jpg" alt="Sunlit red rock formations rising above a forested valley">
+<nav>
+<a class="brand" href="#top"><img src="mark.svg" alt="">MicroVoxel</a>
+<a href="#gallery">Gallery</a><a href="#guide">How to play</a>
+<a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/tree/6.8-changes">GitHub ↗</a>
+<a class="outline" href="#downloads">Download <svg><use href="#down"/></svg></a>
+</nav>
+<div class="hero">
+<div class="label"><i></i> Earth 6.8 &nbsp; / &nbsp; Desktop preview</div>
+<h1>MicroVoxel</h1>
+<p>A flight sandbox built from 6.25 cm voxels. Explore a new world with every seed, from the forest floor to the flight deck.</p>
+<div class="actions"><a class="button" href="#downloads"><svg><use href="#down"/></svg> Download free</a><a href="#gallery">View gallery <svg><use href="#arrow"/></svg></a></div>
+</div>
+<div class="strip">
+<span class="label"><b id="count">01</b> / 05</span>
+<div id="ticks" aria-hidden="true"></div>
+<span id="place" aria-live="polite">Red rock canyon</span>
+<button id="prev" aria-label="Previous landscape"><svg class="back"><use href="#arrow"/></svg></button>
+<button id="next" aria-label="Next landscape"><svg><use href="#arrow"/></svg></button>
+</div>
+</header>
+<main>
+<section id="gallery">
+<div class="label">In-engine captures</div>
+<div class="row"><h2>Across Earth</h2><a href="highlights.html">Full gallery <svg><use href="#arrow"/></svg></a></div>
+<div class="grid">
+<a href="media/cliffs.png"><img loading="lazy" src="media/cliffs.png" alt="Sea cliffs"><span>Sea cliffs</span></a>
+<a href="media/lake.png"><img loading="lazy" src="media/lake.png" alt="Lakeside wildflowers"><span>Wildflowers</span></a>
+<a href="wildLaunch/autumn.jpg"><img loading="lazy" src="wildLaunch/autumn.jpg" alt="Autumn forest"><span>Autumn forest</span></a>
+<a href="media/pilot.png"><img loading="lazy" src="media/pilot.png" alt="DA62 cockpit"><span>DA62 cockpit</span></a>
+<a href="earth68/fjord.jpg"><img loading="lazy" src="earth68/fjord.jpg" alt="Glacial fjord"><span>Glacial fjord</span></a>
+</div>
+<p class="fine">Selected views from development builds. Terrain and vegetation vary by version.</p>
+</section>
+<section id="guide">
+<div>
+<div class="label">How to play</div>
+<h2>Pick a starting point</h2>
+<p>Enter a seed or leave it blank for a random world. Choose your gear, set the resolution and hit <strong>Go</strong>. Keep the seed to revisit the landscape. Edits last until you quit.</p>
+<h3>Wilderness</h3>
+<p>Click to capture the mouse. Use <kbd>WASD</kbd> to move, <kbd>F</kbd> to switch between walking and free flight, and <kbd>Esc</kbd> to release the mouse.</p>
+<p>With the pickaxe and saw selected, click to swing or cut with <kbd>Z</kbd> and <kbd>X</kbd>. If you chose a bomb, press <kbd>G</kbd> to throw and again to detonate. Start at 1×. Large blasts can freeze the game.</p>
+<h3>Runway</h3>
+<p>Choose a DA62, Scout, Skyhawk or SR-71. Start beside the aircraft or in cockpit or chase view. On rugged seeds, look for a runway built over water. Press <kbd>V</kbd> to board or exit a parked plane.</p>
+<p><kbd>Shift</kbd> / <kbd>Ctrl</kbd> adjust power. Use <kbd>W S</kbd> for pitch, <kbd>A D</kbd> for roll, <kbd>Q E</kbd> to steer and <kbd>C</kbd> to switch cameras.</p>
+<div class="links"><a href="media/runway.png">Plains · seed 44 ↗</a><a href="media/runway12345.png">Coast · seed 12345 ↗</a></div>
+</div>
+<img loading="lazy" src="media/menu.png" alt="MicroVoxel Earth launcher showing seed, spawn, tool, bomb strength and resolution choices">
+</section>
+<section id="downloads">
+<div class="label"><i></i> Earth 6.8 &nbsp; / &nbsp; Desktop preview</div>
+<h2>Download MicroVoxel</h2>
+<p>Each download includes the game and launcher. Download again to get the latest build. You’ll need a compatible graphics processor and up-to-date drivers. Try 960 × 540 first on integrated graphics.</p>
+<div class="systems">
+<article>
+<h3><svg viewBox="0 0 24 24"><path d="M1 4 10 2.7V11H1zm10.5-1.5L23 1v10H11.5zM1 12.5h9v8.3l-9-1.3zm10.5 0H23V23l-11.5-2z"/></svg>Windows</h3>
+<p>Double-click the portable EXE. Windows may warn you because the preview is unsigned.</p>
+<a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest/download/MicroVoxel-6.8-windows-x64.exe">Windows x64 · EXE</a>
+</article>
+<article>
+<h3><svg viewBox="0 0 24 24"><path d="M17 1c0 3-2 5-5 5 0-3 2-5 5-5M21 9c-4 2-4 7 0 9-3 7-5 5-9 4-3 0-5 3-8-3C0 11 5 5 10 7c4 2 6-3 11 2"/></svg>macOS</h3>
+<p>On macOS 13 or newer, unzip and open MicroVoxel.app. Apple hasn’t notarized this preview, so macOS may block it.</p>
+<a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest/download/MicroVoxel-6.8-macos-apple-silicon.zip">Apple silicon · ZIP</a>
+<a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest/download/MicroVoxel-6.8-macos-intel.zip">Intel · ZIP</a>
+</article>
+<article>
+<h3><svg viewBox="0 0 24 24" class="terminal"><rect x="1" y="3" width="22" height="18" rx="3"/><path d="m6 8 4 4-4 4m7 0h5"/></svg>Linux</h3>
+<p>Install the DEB or extract the archive and open MicroVoxel. Requires x64, glibc 2.35+, Vulkan and X11 or XWayland.</p>
+<a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest/download/MicroVoxel-6.8-linux-x64.deb">Debian / Ubuntu · DEB</a>
+<a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest/download/MicroVoxel-6.8-linux-x64.tar.gz">Portable · TAR.GZ</a>
+</article>
+</div>
+<p class="fine">Graphics tested on Linux. Aircraft audio is currently Linux-only. Windows and macOS packages passed automated launcher checks only.</p>
+<div class="links"><a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest">Release notes ↗</a><a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/releases/latest/download/SHA256SUMS">SHA-256 checksums</a></div>
+</section>
+</main>
+<footer><a class="brand" href="#top"><img src="mark.svg" alt="">MicroVoxel</a><a href="highlights.html">Gallery archive</a><a href="#top">Back to top ↑</a></footer>
+<dialog aria-label="Gallery viewer">
+<img alt=""><div><button aria-label="Previous capture">←</button><span aria-live="polite"></span><button aria-label="Next capture">→</button><button aria-label="Close gallery">×</button></div>
+</dialog>
+</body>
+</html>
