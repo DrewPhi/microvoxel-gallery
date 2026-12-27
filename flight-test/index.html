@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicroVoxel Earth · Before &amp; after</title>
+<meta name="description" content="Drag across six matched MicroVoxel Earth frames, from shoreline wildflowers to a supersonic forest pass.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/flight-test/flowers-after.png">
+<link rel="icon" href="../mark.svg">
+<style>
+@font-face{font-family:Source;src:url(../media/source-code-pro.ttf);font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--gold:#faff75;--violet:#c3a5ff;--dim:#c7c6cc;font:16px/1.5 Source,monospace;background:#222323;color:white}
+*{box-sizing:border-box}
+body{width:min(94%,1260px, max(900px,151vh));margin:16px auto 56px;border-top:3px solid;border-image:linear-gradient(90deg,var(--gold),#fff) 1}
+header,.tools,.views,.links,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.tools{justify-content:space-between}
+header{padding:15px 0 6px;font-size:14px}
+a{color:inherit;text-decoration:none;font-weight:650}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:30px}
+header span{color:var(--violet)}
+h1{font-size:clamp(32px,4.25vw,64px);letter-spacing:-.065em;line-height:1.12;margin:10px 0 18px;text-shadow:2px 3px #111}
+h1 span{color:var(--gold)}
+nav{gap:6px 18px;margin-bottom:14px}
+nav a{padding:6px 0;border-bottom:2px solid transparent;color:var(--dim);font-size:15px}
+nav [aria-current]{color:var(--gold);border-color:currentColor}
+a:hover,button:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+#stage{position:relative;aspect-ratio:16/9;background:#161717;overflow:hidden;--pos:65%;user-select:none}
+#stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#bar{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 5px #0008}
+#bar::before{content:'‹ ›';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--gold);color:#202020;line-height:38px;text-align:center;font-size:21px;font-weight:800;white-space:pre;box-shadow:0 1px 7px #0006}
+.tag{position:absolute;top:12px;padding:4px 11px;background:#16151be8;font-weight:700;font-size:14px}
+#left{left:12px}#right{right:12px;color:var(--gold)}
+#slider{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#stage:has(:focus-visible){outline:3px solid var(--violet)}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#191919;padding:12px;color:var(--gold);pointer-events:none}
+.tools{margin:14px 0}
+.views{gap:0}
+button{cursor:pointer;background:none;color:var(--dim);border:1px solid #666;padding:9px 14px;font:600 14px Source,monospace}
+button[aria-pressed=true]{background:var(--gold);color:#171717;border-color:var(--gold)}
+#hint{font-size:14px;color:var(--dim)}
+h2{margin:22px 0 4px;font-size:clamp(21px,3vw,32px);letter-spacing:-.04em}
+p{margin:6px 0;max-width:84ch;color:var(--dim)}
+#meta,.links{font-size:14px}
+#meta{color:var(--violet)}
+.links{margin-top:18px;gap:10px 20px}
+.links a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+footer{margin-top:24px;border-top:1px solid #555;padding-top:14px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:610px){
+body{width:94%;margin-top:9px}header{font-size:12px}.brand img{width:23px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}nav a{font-size:13px;text-align:center;padding:8px 0}
+.tag{font-size:12px;top:6px}#left{left:6px}#right{right:6px}
+#bar::before{width:34px;height:34px;line-height:31px;font-size:18px}
+.views{width:100%}button{flex:1;font-size:13px;padding:10px 4px}
+h2{margin-top:16px}p{font-size:14px}#hint{font-size:12px}#meta{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><a href="../" class="brand"><img src="../mark.svg" alt="">MicroVoxel Earth</a><span>6.8 / Render tests</span></header>
+<main>
+<h1>Before <span>&amp;</span> after</h1>
+<nav aria-label="Camera views">
+<a href="#meadow">Meadow</a><a href="#flowers">Wildflowers</a><a href="#coast">Coast</a><a href="#forest">Forest</a><a href="#bank">Banked turn</a><a href="#sonic">1,000 m/s</a>
+</nav>
+<div id="stage">
+<img id="after" src="meadow-after.png" alt="Experimental rendering">
+<img id="before" src="meadow-before.png" alt="Original rendering">
+<img id="reference" alt="16-sample rendering" hidden>
+<div id="bar"></div>
+<span class="tag" id="left">Before</span><span class="tag" id="right">After</span>
+<input type="range" id="slider" aria-label="Portion showing the original image" value="65" min="0" max="100">
+<div id="status" role="status" hidden></div>
+</div>
+<div class="tools">
+<div class="views" aria-label="Display mode">
+<button data-view="before">Before</button><button data-view="split" aria-pressed="true">Split</button><button data-view="after">After</button><button data-view="reference">Reference</button>
+</div>
+<span id="hint">Drag across the image to compare.</span>
+</div>
+<h2 id="title">Shoreline meadow</h2>
+<p id="meta">640 × 360 · Seed 3744885251</p>
+<p id="note">Watch the yellow and purple patches along the shore. The new shader estimates how much of each pixel the flowers cover.</p>
+<div class="links">Open PNG
+<a id="original" href="meadow-before.png" target="_blank" rel="noopener">Before ↗</a>
+<a id="trial" href="meadow-after.png" target="_blank" rel="noopener">After ↗</a>
+<a id="target" href="meadow-reference.png" target="_blank" rel="noopener">Reference ↗</a>
+</div>
+<noscript><p>Enable JavaScript to drag the split and switch scenes. The PNG links above open the full meadow frames.</p></noscript>
+</main>
+<footer><p>Each set uses the same camera and world seed. Before traces one ray per pixel. After uses experimental filtering on the same 6.25 cm world. Reference averages 16 samples per pixel offline. These stills show image quality only.</p></footer>
+<script>
+const el=id=>document.getElementById(id);
+const scenes={
+ meadow:['Shoreline meadow',3744885251,'Watch the yellow and purple patches along the shore. The new shader estimates how much of each pixel the flowers cover.'],
+ flowers:['Through the wildflowers',3744885251,'The nearest petals still use individual voxels. Look up the slope to see where distant flowers start blending together.'],
+ coast:['Above the inlet',3744885251,'Look at the tip of the peninsula and the field below it. The shader smooths the speckle, but some patches lose texture.'],
+ forest:['Sound · forest pass',1139517886,'Look at the orange clearings. The new shader and temporal sampling reduce speckle, but the tree crowns look softer.'],
+ bank:['Saddle · banked turn',1100272788,'Follow the diagonal ridge against the sky. This frame combines the meadow shader with temporal sampling during a turn.'],
+ sonic:['Sound · 1,000 m/s',1139517886,'Check the skyline and long tree shadows. This simulated pass advances 33.3 m per frame. The trial combines the meadow shader and temporal sampling with a wider 48 m history limit.']
+};
+let mode='split',scene='',version=0;
+function position(){
+ const value=mode==='split'?+el('slider').value:mode==='before'?100:0;
+ el('stage').style.setProperty('--pos',value+'%');
+ el('left').hidden=value<20;
+ el('right').hidden=value>80;
+ el('right').textContent=mode==='reference'?'Reference · 16×':'After';
+}
+const loaded=new Map();
+function loadFrame(path){
+ if(!loaded.has(path)){
+   loaded.set(path,new Promise((resolve,reject)=>{
+     const image=new Image();
+     image.onload=()=>resolve(path);
+     image.onerror=()=>{loaded.delete(path);reject()};
+     image.src=path;
+   }));
+ }
+ return loaded.get(path);
+}
+function draw(){
+ const token=++version;
+ const split=mode==='split';
+ el('bar').hidden=el('slider').hidden=!split;
+ el('hint').textContent=split?'Drag across the image to compare.':'Choose Split to drag across the frame.';
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode));
+ position();
+ const images=['before','after','reference'].map(el);
+ const active=images.filter(img=>img.id===mode||(split&&img.id!=='reference'));
+ images.forEach(img=>{img.hidden=true});
+ const message=el('status');
+ message.textContent='Loading…';message.hidden=false;
+ Promise.all(active.map(img=>loadFrame(scene+'-'+img.id+'.png'))).then(paths=>{
+   if(token!==version)return;
+   active.forEach((img,i)=>{
+     if(img.getAttribute('src')!==paths[i])img.src=paths[i];
+     img.hidden=false;
+   });
+   message.hidden=true;
+ }).catch(()=>{if(token===version)message.textContent='Try the PNG links below.'});
+}
+function selectScene(){
+ const id=location.hash.slice(1);
+ scene=Object.hasOwn(scenes,id)?id:'meadow';
+ const [title,seed,note]=scenes[scene];
+ const small=['flowers','meadow','coast'].includes(scene);
+ el('slider').value=scene==='meadow'?65:50;
+ el('title').textContent=title;
+ el('meta').textContent=(small?'640 × 360':'1920 × 1080')+' · Seed '+seed;
+ el('note').textContent=note;
+ el('original').href=scene+'-before.png';
+ el('trial').href=scene+'-after.png';
+ el('target').href=scene+'-reference.png';
+ document.querySelectorAll('nav a').forEach(a=>{
+   if(a.hash==='#'+scene)a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current');
+ });
+ draw();
+}
+el('slider').oninput=position;
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ mode=b.dataset.view;
+ if(mode==='split'&&(+el('slider').value<=1||+el('slider').value>=99))el('slider').value=50;
+ draw();
+});
+window.addEventListener('hashchange',selectScene);
+selectScene();
+</script>
+</body>
+</html>
