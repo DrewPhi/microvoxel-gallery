@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meadow descent · MicroVoxel Earth</title>
+<meta name="description" content="An eight-second dive from 320 metres above the shore into a voxel wildflower field.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/flight-test/descent/shore.png">
+<link rel="icon" href="../../mark.svg">
+<style>
+@font-face{font-family:Source;src:url(../../media/source-code-pro.ttf);font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--gold:#faff75;--purple:#c3a5ff;background:#222323;color:white;font:16px/1.55 Source,monospace}
+*{box-sizing:border-box}
+body{width:min(94%,1280px,max(820px,138vh));margin:14px auto 40px;border-top:3px solid;border-image:linear-gradient(90deg,var(--gold),white) 1}
+header,.controls,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin:15px 0;font-size:14px}
+a{font-weight:650;color:var(--gold);text-underline-offset:4px}
+.brand{display:inline-flex;align-items:center;gap:9px;color:white;text-decoration:none}
+h1{margin:0 0 14px;font-weight:800;font-size:clamp(1.65rem,4vw,3.2rem);line-height:1.1;letter-spacing:-.055em;text-shadow:2px 3px #111}
+h1 span{color:var(--gold)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#141515}
+.controls{margin:16px 0 10px}
+nav{gap:0}
+button{border:1px solid #777;background:transparent;font:600 15px Source,monospace;color:white;cursor:pointer;padding:10px 16px}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#202020}
+button:hover,a:hover{color:var(--purple)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+#height{color:var(--purple);font-weight:600;font-variant-numeric:tabular-nums}
+p{margin:10px 0;color:#ddd;max-width:88ch}
+footer{border-top:1px solid #555;margin-top:20px;padding-top:12px;font-size:14px;color:#c8c8c8}
+@media(max-width:580px){header,footer{font-size:12px}body{font-size:14px}button{font-size:14px;padding:10px 11px}.controls{gap:8px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../"><img width="28" src="../../mark.svg" alt="">MicroVoxel Earth</a><a href="../#meadow">Compare stills ↗</a></header>
+<main>
+<h1>Meadow <span>descent</span></h1>
+<video playsinline autoplay muted controls loop preload="metadata" poster="shore.png" width="1280" style="height:auto" src="meadow.mp4" aria-label="Continuous camera descent toward a sloping field of yellow, white and purple flowers by the sea"></video>
+<div class="controls">
+<nav aria-label="Playback speed">
+<button data-speed="0.25">¼×</button><button data-speed="0.5">½×</button><button data-speed="1" aria-pressed="true">1×</button>
+</nav>
+<span id="height">320 m above ground</span>
+<a href="meadow.mp4">Open MP4 ↗</a>
+</div>
+<p>Watch the flower clusters on the right as the camera drops from 320 m to 2 m. Try ¼× to see when individual petals come into view.</p>
+<footer>Earth 6.8 · Seed 3744885251 · 6.25 cm voxels · 720p · 8 seconds<br>
+240 frames rendered offline with experimental meadow filtering and a fixed 60° field of view. No temporal reconstruction or frame interpolation.</footer>
+</main>
+<script>
+const film=document.querySelector('video'),heightLabel=document.querySelector('#height');
+const speeds=document.querySelectorAll('[data-speed]');
+speeds.forEach(button=>button.onclick=()=>{film.playbackRate=Number(button.dataset.speed)});
+film.onratechange=()=>speeds.forEach(button=>button.setAttribute('aria-pressed',film.playbackRate===Number(button.dataset.speed)));
+const heights=[320.0, 316.7, 313.5, 310.3, 307.1, 304.0, 300.9, 297.8, 294.7, 291.6, 288.5, 285.5, 282.4, 279.4, 276.3, 273.3, 270.3, 267.3, 264.2, 261.2, 258.2, 255.1, 252.1, 249.1, 246.0, 243.0, 239.9, 236.9, 233.8, 230.8, 227.7, 224.6, 221.5, 218.4, 215.3, 212.3, 209.2, 206.0, 202.9, 199.8, 196.7, 193.6, 190.5, 187.4, 184.3, 181.2, 178.1, 175.0, 171.9, 168.8, 165.7, 162.7, 159.6, 156.6, 153.6, 150.6, 147.6, 144.6, 141.6, 138.7, 135.8, 132.9, 130.0, 127.2, 124.4, 121.6, 118.8, 116.1, 113.4, 110.7, 108.1, 105.5, 102.9, 100.3, 97.8, 95.4, 93.0, 90.6, 88.2, 85.9, 83.6, 81.4, 79.2, 77.1, 74.9, 72.9, 70.8, 68.9, 66.9, 65.0, 63.1, 61.3, 59.5, 57.8, 56.1, 54.4, 52.8, 51.2, 49.7, 48.2, 46.7, 45.3, 43.9, 42.5, 41.2, 39.9, 38.7, 37.5, 36.3, 35.2, 34.1, 33.0, 31.9, 30.9, 29.9, 29.0, 28.1, 27.2, 26.3, 25.5, 24.7, 23.9, 23.1, 22.4, 21.7, 21.0, 20.3, 19.7, 19.0, 18.4, 17.9, 17.3, 16.8, 16.2, 15.7, 15.2, 14.8, 14.3, 13.9, 13.4, 13.0, 12.6, 12.3, 11.9, 11.5, 11.2, 10.9, 10.6, 10.2, 9.9, 9.7, 9.4, 9.1, 8.9, 8.6, 8.4, 8.2, 7.9, 7.7, 7.5, 7.3, 7.1, 6.9, 6.8, 6.6, 6.4, 6.3, 6.1, 6.0, 5.8, 5.7, 5.5, 5.4, 5.3, 5.2, 5.0, 4.9, 4.8, 4.7, 4.6, 4.5, 4.4, 4.3, 4.3, 4.2, 4.1, 4.0, 3.9, 3.9, 3.8, 3.7, 3.7, 3.6, 3.5, 3.5, 3.4, 3.4, 3.3, 3.2, 3.2, 3.1, 3.1, 3.0, 3.0, 3.0, 2.9, 2.9, 2.8, 2.8, 2.8, 2.7, 2.7, 2.7, 2.6, 2.6, 2.6, 2.5, 2.5, 2.5, 2.4, 2.4, 2.4, 2.3, 2.3, 2.3, 2.3, 2.2, 2.2, 2.2, 2.2, 2.2, 2.1, 2.1, 2.1, 2.1, 2.0, 2.0, 2.0, 2.0, 2.0];
+function update(seconds){
+ const index=Math.min(heights.length-1,Math.floor(seconds*30+.0001));
+ heightLabel.textContent=heights[index]+' m above ground';
+}
+if(film.requestVideoFrameCallback){
+ function refresh(time,frame){update(frame.mediaTime);film.requestVideoFrameCallback(refresh)}
+ film.requestVideoFrameCallback(refresh);
+}else{film.ontimeupdate=()=>update(film.currentTime)}
+</script>
+</body>
+</html>
