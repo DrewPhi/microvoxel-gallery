@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meadow shimmer · MicroVoxel Earth</title>
+<meta name="description" content="Fly over a voxel wildflower meadow and compare the earlier and updated adaptive filters in sync.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/flight-test/meadow-aa/poster.jpg">
+<link rel="icon" href="../../mark.svg">
+<style>
+@font-face{font-family:Source;src:url(../../media/source-code-pro.ttf);font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--gold:#faff75;--violet:#c3a5ff;--dim:#cccbd0;background:#222323;color:white;font:16px/1.55 Source,monospace}
+*{box-sizing:border-box}
+body{width:min(94%,1560px,max(860px,171vh));margin:14px auto 36px;border-top:3px solid;border-image:linear-gradient(90deg,var(--gold),white) 1}
+header,.title,.controls,.scrub,nav,.group{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:14px 0;font-size:14px}
+a{font-weight:650;color:var(--gold);text-underline-offset:4px}
+.brand{display:inline-flex;align-items:center;gap:9px;color:white;text-decoration:none}
+h1{margin:0;font-weight:800;font-size:clamp(1.7rem,4vw,3.5rem);line-height:1.1;letter-spacing:-.055em;text-shadow:2px 3px #111}
+.title{margin:2px 0 10px;align-items:baseline}
+h1 span{color:var(--gold)}
+#height{color:var(--violet);font-weight:650}
+#screen{position:relative;aspect-ratio:8/3;background:#161617;overflow:hidden}
+video,canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+canvas{background:#161617;pointer-events:none}
+.detail canvas{image-rendering:pixelated}
+[hidden]{display:none}
+.tag{position:absolute;left:1.6%;top:4%;background:#1b1a20ed;color:white;padding:3px 9px;font-size:clamp(12px,1.15vw,18px);font-weight:700;border-left:3px solid currentColor;pointer-events:none}
+.tag.updated{left:51.6%;color:var(--gold)}
+.scrub{flex-wrap:nowrap;margin:12px 0}
+input{flex:1;min-width:45px;cursor:pointer;accent-color:var(--gold)}
+time{font-size:14px;color:var(--dim)}
+.controls{margin-bottom:19px}
+.group{gap:0}
+button{border:1px solid #858587;color:white;background:transparent;font:600 15px Source,monospace;padding:9px 15px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:#202020;border-color:var(--gold)}
+button:hover,a:hover{color:var(--violet)}
+button[aria-pressed=true]:hover{background:var(--violet);border-color:var(--violet);color:#202020}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+p{margin:12px 0;max-width:87ch;color:#e5e4e7}
+footer{border-top:1px solid #555;margin-top:20px;padding-top:12px;font-size:14px;color:var(--dim)}
+@media(max-width:700px){
+ body{font-size:14px}
+ header,footer,time{font-size:12px}
+ .title{gap:5px;margin:6px 0 12px}
+ #screen.stacked{aspect-ratio:2/3;width:min(100%,46vh);width:min(100%,46svh);margin:auto}
+ .tag{left:3%;top:2%}
+ .stacked .tag.updated{left:3%;top:52%}
+ button{font-size:13px;padding:10px 11px}
+ .scrub,.controls{gap:7px}
+}
+
+#screen{cursor:pointer;user-select:none}
+#screen::after{content:"";position:absolute;left:50%;inset-block:0;width:2px;transform:translateX(-50%);background:#222323;pointer-events:none}
+#screen.stacked::after{inset:50% 0 auto;width:100%;height:2px;transform:translateY(-50%)}
+.readout{font-size:14px;color:var(--dim);font-weight:600}
+#height{margin-right:1em}
+#play{display:flex;gap:8px;align-items:center;justify-content:center;color:#18181a;background:var(--gold);border:1px solid var(--gold);min-width:104px}
+#play:hover{background:white;border-color:white}
+#play::before{content:"";border:7px solid transparent;border-left:11px solid;border-right:0}
+#play.playing::before{height:14px;width:11px;border:0;border-inline:4px solid;box-sizing:border-box}
+.timeline{position:relative;flex:1;min-width:45px}
+#scrub{display:block;width:100%;height:40px;margin:0}
+.timeline::after{content:"";position:absolute;left:36.11%;width:27.78%;bottom:3px;height:3px;background:var(--violet);pointer-events:none}
+#frame108{border-color:var(--violet);color:var(--violet)}
+#frame108:hover{background:var(--violet);color:#222323}
+.controls{justify-content:flex-start;gap:12px 20px;font-size:14px}
+.controls a{margin-left:auto}
+section{margin:clamp(32px,4vw,56px) 0;border-top:1px solid #57575d;padding-top:clamp(22px,2vw,32px)}
+h2{font-size:clamp(24px,3vw,42px);line-height:1.1;letter-spacing:-.055em;margin:0;font-weight:800;text-shadow:2px 3px #111}
+.eyebrow{font-size:14px;font-weight:650;color:var(--violet);margin-bottom:8px}
+.findings{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,80px);margin-top:16px}
+.findings p{margin:0;color:var(--dim);max-width:62ch}
+.findings strong{display:block;color:white;margin-bottom:6px;font-size:clamp(17px,1.55vw,23px);letter-spacing:-.035em}
+.findings b{color:var(--gold);font-size:1.45em}
+#still-switch:not([hidden]){display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:16px 0 12px;color:var(--dim);font-size:14px}
+#still-switch button{min-height:44px;padding-inline:12px;font-size:14px}
+.stills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.stills a{display:block;color:white;text-decoration:none}
+.stills a:nth-child(2){color:var(--gold)}
+.stills a:last-child{color:var(--violet)}
+/* Map (840,192) to the upper left of a 400 by 300 window. */
+.crop{display:block;position:relative;overflow:hidden;aspect-ratio:4/3;background:#18181b}
+.crop img{position:absolute;width:320%;height:auto;left:-210%;top:-64%;image-rendering:pixelated}
+.caption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:clamp(14px,1.35vw,18px);margin-top:10px}
+.caption small{color:var(--dim);font-size:13px;font-weight:550}
+.stills a:hover small{color:white;text-decoration:underline}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){
+ .findings{grid-template-columns:1fr;gap:16px}
+ .findings p{max-width:none}
+}
+@media(max-width:700px){
+ nav a:first-child{display:none}
+ #play{min-width:75px}
+ button{min-height:44px;padding:8px 10px}
+ .readout{font-size:12px}
+ .controls{display:grid;grid-template-columns:auto 1fr;gap:10px}
+ .group:last-of-type{justify-self:end}
+ #still-switch:not([hidden]){max-width:440px;margin-inline:auto;font-size:13px;justify-content:space-between}
+ #still-switch button{font-size:13px;padding-inline:8px}
+ .stills{grid-template-columns:1fr;gap:24px;max-width:440px;margin:auto}
+ .caption{margin-top:7px;font-size:15px}
+}
+@media(max-width:360px){button{padding-inline:6px}.controls{gap:6px}}
+#fps .head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+#fps table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums;table-layout:fixed}
+#fps th,#fps td{padding:12px 5px;text-align:right;border-bottom:1px solid #4d4c51}
+#fps th{font-weight:600}
+#fps th:first-child{text-align:left;width:23%}
+#fps thead{font-size:14px;color:var(--dim)}
+#fps thead span{display:block;font-size:.88em;font-weight:450}
+#fps tbody th small{font-weight:400;color:var(--dim);padding-left:12px}
+#fps .new{color:var(--gold);font-weight:700}
+#fps caption{text-align:left;color:var(--violet);font-weight:650;padding-top:22px}
+#fps details{color:var(--dim);font-size:14px;margin-top:22px}
+#fps summary{color:white;cursor:pointer;font-weight:650}
+@media(max-width:650px){
+ #fps th,#fps td{padding:8px 1px;font-size:clamp(11px,3.2vw,14px)}
+ #fps thead th{font-size:clamp(10px,2.82vw,13px);vertical-align:bottom}
+ #fps tbody th small{display:block;padding:0}
+ #fps th:first-child{width:20%}
+ #fps thead span{font-size:.95em}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <a class="brand" href="../../"><img src="../../mark.svg" width="30" height="30" alt="">MicroVoxel Earth</a>
+  <nav aria-label="Flight tests"><a href="#stills">Still frames ↓</a><a href="#fps">FPS ↓</a><a href="../climb/">Earlier climb ↗</a></nav>
+</header>
+<main>
+  <div class="title">
+    <h1>Meadow <span>shimmer</span></h1>
+    <div class="readout" hidden><span id="height">46.4 m above ground</span><span id="frame">Frame 000</span></div>
+  </div>
+  <p>Watch the pale flowers on the right of each view as the climb slows near 74 m. Both views use adaptive sampling on the same flight.</p>
+  <div id="screen">
+    <video id="comparison" width="1920" height="720" src="climb.mp4" poster="poster.jpg" muted playsinline loop controls preload="auto"
+      aria-label="Synchronized flight over a wildflower meadow. The earlier filter comes first and the updated filter second.">
+      <a href="climb.mp4">Open the comparison video</a>
+    </video>
+    <canvas id="detail" hidden aria-hidden="true"></canvas>
+    <span class="tag">Before</span><span class="tag updated">Updated</span>
+  </div>
+  <div id="player" hidden>
+    <div class="scrub">
+      <button id="play" type="button" aria-controls="comparison">Play</button>
+      <div class="timeline"><input id="scrub" type="range" min="0" max="7.2" step="0.001" value="0" aria-label="Flight time in seconds" aria-controls="comparison"></div>
+      <time id="elapsed">0.0 / 7.2 s</time>
+    </div>
+    <div class="controls">
+      <div class="group" role="group" aria-label="Playback speed">
+        <button id="normal" type="button" data-rate="1" aria-pressed="true">1×</button>
+        <button id="slow" type="button" data-rate="0.25" aria-pressed="false">0.25×</button>
+      </div>
+      <div class="group" role="group" aria-label="View">
+        <button id="wide" type="button" aria-pressed="true">Wide</button>
+        <button id="zoom" type="button" aria-pressed="false">2× detail</button>
+      </div>
+      <button type="button" id="frame108">Jump to 74 m</button>
+      <a href="climb.mp4">Open MP4 ↗</a>
+    </div>
+  </div>
+  <noscript><p><a href="climb.mp4">Open MP4 ↗</a></p></noscript>
+  <p id="error" role="status" hidden>Playback is unavailable. <a href="#stills">Compare the stills below.</a></p>
+
+  <section aria-labelledby="results">
+    <div class="eyebrow">Frames 78–137 · Purple interval on the timeline</div>
+    <h2 id="results">What changed near 74 m?</h2>
+    <div class="findings">
+      <p><strong><b>32%</b> less variation in green</strong>The green between the flowers changed less from frame to frame in the centre of the image. Smoothing can also hide real movement.</p>
+      <p><strong><b>10%</b> less green motion error</strong>We compared each change with the same change in a 16-sample reference. The updated filter tracked the reference more closely across those 60 frames.</p>
+    </div>
+  </section>
+
+  <section id="stills" aria-labelledby="still-title">
+    <div class="eyebrow">Frame 108 · 74 m above ground</div>
+    <h2 id="still-title">Around the tree</h2>
+    <p>The pale blooms beside the shadow leave shorter streaks. Some still merge into softer patches than in the reference. Open any crop to see the full 1280 × 720 PNG.</p>
+    <div id="still-switch" hidden>
+      <span id="still-prompt">First crop</span>
+      <div class="group" role="group" aria-labelledby="still-prompt">
+        <button type="button" id="still-before" aria-controls="first-still" aria-pressed="true" value="before.png">Before</button>
+        <button type="button" id="still-native" aria-controls="first-still" aria-pressed="false" value="native.png">Native</button>
+        <button type="button" id="still-flight" aria-controls="first-still" aria-pressed="false" value="flight.png">Flight</button>
+      </div>
+    </div>
+    <div class="stills">
+      <a id="first-still" href="before.png">
+        <span class="crop"><img src="before.png" width="1280" height="720" loading="lazy" alt="Pale flowers stretch into short lines beside a tree shadow."></span>
+        <span class="caption"><span id="first-label" aria-live="polite">Before</span> <small>Full PNG ↗</small></span>
+      </a>
+      <a href="updated.png">
+        <span class="crop"><img src="updated.png" width="1280" height="720" loading="lazy" alt="More of the pale flower heads appear separately around the same tree."></span>
+        <span class="caption">Updated <small>Full PNG ↗</small></span>
+      </a>
+      <a href="reference.png">
+        <span class="crop"><img src="reference.png" width="1280" height="720" loading="lazy" alt="The same clearing rendered offline with 16 samples per pixel shows finer flower detail."></span>
+        <span class="caption">16-sample reference <small>Full PNG ↗</small></span>
+      </a>
+    </div>
+    <p>Across the full 216-frame climb, updated Adaptive came closest to the reference. Mean absolute RGB channel error on a 0–255 scale was 11.37 for updated Adaptive, 12.24 for the earlier version, 14.86 for Flight and 16.00 for Native. Flight loses more fine detail, while Native shows extra speckling.</p>
+  </section>
+  <section id="fps" aria-labelledby="fps-title">
+    <div class="eyebrow">AMD Radeon 760M · Ryzen 5 7640U · 6 km view</div>
+    <div class="head">
+      <h2 id="fps-title">Frame rates in game</h2>
+      <div class="group" role="group" aria-label="Benchmark metric">
+        <button type="button" aria-pressed="true" id="fps-median">Median FPS</button>
+        <button type="button" aria-pressed="false" id="fps-tail">P95 frame time</button>
+      </div>
+    </div>
+    <p id="metric" aria-live="polite">Frames per second, higher is better.</p>
+    <p>All columns use the laptop’s Performance profile except Saver, which runs updated Adaptive with Power Saver on. Flight samples fewer pixels while moving. Native traces one ray per pixel.</p>
+    <table>
+      <caption>1280 × 720 · Terrain</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col">Native<span>Default</span></th><th scope="col">Before<span>Adaptive</span></th><th class="new" scope="col">Updated<span>Adaptive</span></th><th scope="col">Flight<span>Updated</span></th><th scope="col">Saver<span>Adaptive</span></th></tr></thead>
+      <tbody><tr><th scope="row">Flowers<small>1.6 m/s</small></th><td data-fps="33.5" data-tail="32.1">33.5</td><td data-fps="66.7" data-tail="16.6">66.7</td><td class="new" data-fps="67.5" data-tail="17.0">67.5</td><td data-fps="98.2" data-tail="12.1">98.2</td><td data-fps="53.8" data-tail="21.2">53.8</td></tr>
+      <tr><th scope="row">Woodland<small>8 m/s</small></th><td data-fps="19.6" data-tail="53.8">19.6</td><td data-fps="51.3" data-tail="21.8">51.3</td><td class="new" data-fps="54.5" data-tail="20.7">54.5</td><td data-fps="73.4" data-tail="15.8">73.4</td><td data-fps="45.7" data-tail="24.9">45.7</td></tr>
+      <tr><th scope="row">Cliffs<small>80 m/s</small></th><td data-fps="20.3" data-tail="51.8">20.3</td><td data-fps="87.0" data-tail="13.7">87.0</td><td class="new" data-fps="83.3" data-tail="13.9">83.3</td><td data-fps="121.5" data-tail="10.2">121.5</td><td data-fps="69.7" data-tail="16.7">69.7</td></tr></tbody>
+    </table>
+    <table>
+      <caption>1920 × 1080 · Streaming flight</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col">Native<span>Default</span></th><th scope="col">Before<span>Adaptive</span></th><th class="new" scope="col">Updated<span>Adaptive</span></th><th scope="col">Flight<span>Updated</span></th><th scope="col">Saver<span>Adaptive</span></th></tr></thead>
+      <tbody><tr><th scope="row">Sound<small>240 m/s</small></th><td data-fps="10.2" data-tail="110.3">10.2</td><td data-fps="34.6" data-tail="32.4">34.6</td><td class="new" data-fps="34.5" data-tail="32.4">34.5</td><td data-fps="47.5" data-tail="24.1">47.5</td><td data-fps="28.7" data-tail="38.8">28.7</td></tr>
+      <tr><th scope="row">Saddle<small>220 m/s</small></th><td data-fps="13.9" data-tail="77.4">13.9</td><td data-fps="36.8" data-tail="30.2">36.8</td><td class="new" data-fps="38.3" data-tail="29.3">38.3</td><td data-fps="56.1" data-tail="20.3">56.1</td><td data-fps="31.7" data-tail="35.6">31.7</td></tr>
+      <tr><th scope="row">Dash<small>425 m/s</small></th><td data-fps="53.7" data-tail="28.0">53.7</td><td data-fps="77.8" data-tail="15.7">77.8</td><td class="new" data-fps="76.5" data-tail="16.6">76.5</td><td data-fps="96.1" data-tail="13.4">96.1</td><td data-fps="63.7" data-tail="19.6">63.7</td></tr></tbody>
+    </table>
+    <details><summary>How the runs were measured</summary>
+      <p>Uncapped Earth 6.8 development build on Linux, Vulkan, Mesa 25.2.8. Each cell covers one run on a fixed camera route. We skipped the first 30 frames and measured 89 frame intervals per terrain route and 329 per streaming route. FPS is 1,000 divided by median frame time in milliseconds. P95 is the 95th percentile of the measured intervals.</p>
+      <p>Native uses the default sampling mode. Both Adaptive versions and Flight enable the experimental meadow filter. The two resolutions use different routes. Flowers measures walking, while the clip above shows an overhead climb captured offline. Temperature and background load can affect these short runs.</p>
+      <p>We repeated updated Adaptive in Performance mode after the laptop warmed up. Median FPS reached 67.8 in Flowers, 54.0 in Woodland, 80.4 on Cliffs, 33.5 on Sound, 36.5 on Saddle and 73.8 on Dash. Changes of a few FPS between runs make small differences hard to interpret.</p>
+    </details>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('fps')
+      const median = root.querySelector('#fps-median'), tail = root.querySelector('#fps-tail')
+      function show(slow) {
+        root.querySelectorAll('td').forEach(td => td.textContent = slow ? td.dataset.tail : td.dataset.fps)
+        median.setAttribute('aria-pressed',String(!slow))
+        tail.setAttribute('aria-pressed',String(slow))
+        root.querySelector('#metric').textContent = slow ? '95th percentile frame time in milliseconds, lower is better.' : 'Frames per second, higher is better.'
+      }
+      median.onclick = () => show(false)
+      tail.onclick = () => show(true)
+    })()
+  </script>
+</main>
+<footer>
+  <div>Earth 6.8 · Seed 3744885251 · 6.25 cm voxels<br>
+  216 frames captured offline · 30 fps playback · Each view shows a 960 × 720 centre crop.</div>
+  <a href="#top">Back to top ↑</a>
+</footer>
+<script>
+(() => {
+  const get = id => document.getElementById(id)
+  const first = get('first-still'), image = first.querySelector('img')
+  const beforeAlt = image.alt, choices = get('still-switch').querySelectorAll('button')
+  choices.forEach(choice => {
+    choice.onclick = () => {
+      if (choice.getAttribute('aria-pressed') === 'true') return
+      const name = choice.textContent
+      first.href = image.src = choice.value
+      image.alt = choice === get('still-before') ? beforeAlt : 'Pale flowers beside a tree shadow in the ' + name + ' render.'
+      get('first-label').textContent = name
+      choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)))
+    }
+  })
+  get('still-switch').hidden = false
+
+  const video = get('comparison'), screen = get('screen')
+  const canvas = get('detail'), ctx = canvas.getContext('2d')
+  const play = get('play'), scrub = get('scrub')
+  const mobile = matchMedia('(max-width:700px)')
+  let zoom = false, dragging = false
+
+  // Both panels use one decoded video frame. Zoom into the right half
+  // of each 960 × 720 panel, where the pale flowers meet the clearing.
+  function draw() {
+    const stacked = mobile.matches
+    const useCanvas = ctx && video.readyState >= 2 && (stacked || zoom)
+    if (useCanvas) {
+      const w = zoom ? 480 : 960, h = zoom ? 360 : 720
+      for (let side = 0; side < 2; side++) {
+        ctx.drawImage(video, side * 960 + (960 - w), (720 - h) / 2, w, h,
+          stacked ? 0 : side * w, stacked ? side * h : 0, w, h)
+      }
+    }
+    canvas.hidden = !useCanvas
+    screen.classList.toggle('stacked', Boolean(useCanvas && stacked))
+  }
+
+  function setView(value) {
+    zoom = value
+    get('wide').setAttribute('aria-pressed', String(!zoom))
+    get('zoom').setAttribute('aria-pressed', String(zoom))
+    screen.classList.toggle('detail', zoom)
+    canvas.width = (zoom ? 480 : 960) * (mobile.matches ? 1 : 2)
+    canvas.height = (zoom ? 360 : 720) * (mobile.matches ? 2 : 1)
+    draw()
+  }
+
+  function position(seconds) {
+    const frame = Math.min(215, Math.floor(30 * seconds + .0001))
+    const t = (frame - 107.5) / 107.5
+    get('height').textContent = (74 + 2.6 * t + 25 * t ** 3).toFixed(1) + ' m above ground'
+    get('frame').textContent = 'Frame ' + String(frame).padStart(3, '0')
+    get('elapsed').textContent = seconds.toFixed(1) + ' / 7.2 s'
+    scrub.value = seconds
+  }
+  function paint(seconds) {
+    if (!dragging && !video.seeking) position(seconds)
+    if (!video.seeking) draw()
+  }
+  function seek(seconds) {
+    const target = Math.min(7.199, seconds)
+    position(target)
+    video.currentTime = target
+  }
+  function toggle() {
+    if (video.paused) video.play().catch(updatePlay)
+    else video.pause()
+  }
+  function updatePlay() {
+    play.textContent = video.paused ? 'Play' : 'Pause'
+    play.classList.toggle('playing', !video.paused)
+  }
+  play.onclick = screen.onclick = toggle
+  video.onplay = video.onpause = updatePlay
+  scrub.onpointerdown = () => { dragging = true }
+  for (const event of ['pointerup', 'pointercancel', 'blur']) {
+    window.addEventListener(event, () => { dragging = false })
+  }
+  scrub.oninput = () => seek(scrub.valueAsNumber)
+  get('frame108').onclick = () => { video.pause(); seek(108 / 30) }
+  get('wide').onclick = () => setView(false)
+  get('zoom').onclick = () => setView(true)
+  get('zoom').disabled = !ctx
+  mobile.onchange = () => setView(zoom)
+  const rates = document.querySelectorAll('[data-rate]')
+  rates.forEach(button => { button.onclick = () => { video.playbackRate = +button.dataset.rate } })
+  video.onratechange = () => rates.forEach(button =>
+    button.setAttribute('aria-pressed', String(video.playbackRate === +button.dataset.rate)))
+  video.onloadeddata = video.onseeked = () => paint(video.currentTime)
+  video.onerror = () => { get('error').hidden = false }
+  if (video.requestVideoFrameCallback) {
+    const tick = (now, frame) => {
+      paint(frame.mediaTime)
+      video.requestVideoFrameCallback(tick)
+    }
+    video.requestVideoFrameCallback(tick)
+  } else {
+    const tick = () => {
+      if (!video.paused) paint(video.currentTime)
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }
+  video.controls = false
+  video.muted = true
+  get('player').hidden = false
+  document.querySelector('.readout').hidden = false
+  setView(false)
+  updatePlay()
+  if (video.error) video.onerror()
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(updatePlay)
+})()
+</script>
+</body>
+</html>
