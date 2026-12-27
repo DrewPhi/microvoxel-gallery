@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meadow climb · MicroVoxel Earth</title>
+<meta name="description" content="Fly over a voxel wildflower meadow and compare the original and revised adaptive filters in sync.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/flight-test/climb/poster.jpg">
+<link rel="icon" href="../../mark.svg">
+<style>
+@font-face{font-family:Source;src:url(../../media/source-code-pro.ttf);font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--gold:#faff75;--violet:#c3a5ff;--dim:#cccbd0;background:#222323;color:white;font:16px/1.55 Source,monospace}
+*{box-sizing:border-box}
+body{width:min(94%,1560px,max(860px,171vh));margin:14px auto 36px;border-top:3px solid;border-image:linear-gradient(90deg,var(--gold),white) 1}
+header,.title,.controls,.scrub,nav,.group{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:14px 0;font-size:14px}
+a{font-weight:650;color:var(--gold);text-underline-offset:4px}
+.brand{display:inline-flex;align-items:center;gap:9px;color:white;text-decoration:none}
+h1{margin:0;font-weight:800;font-size:clamp(1.7rem,4vw,3.5rem);line-height:1.1;letter-spacing:-.055em;text-shadow:2px 3px #111}
+.title{margin:2px 0 16px;align-items:baseline}
+h1 span{color:var(--gold)}
+#height{color:var(--violet);font-weight:650}
+#screen{position:relative;aspect-ratio:8/3;background:#161617;overflow:hidden}
+video,canvas{display:block;width:100%;height:100%}
+canvas{position:absolute;inset:0;image-rendering:pixelated}
+#screen:not(.detail) canvas,#screen:not(.detail) .tag,[hidden]{display:none}
+.tag{position:absolute;left:1.6%;top:4%;background:#1b1a20ed;color:white;padding:3px 9px;font-size:clamp(11px,1.35vw,22px);font-weight:600}
+.tag.after{left:51.6%;color:var(--gold)}
+.scrub{flex-wrap:nowrap;margin:12px 0}
+input{flex:1;min-width:45px;cursor:pointer;accent-color:var(--gold)}
+time{font-size:14px;color:var(--dim)}
+.controls{margin-bottom:19px}
+.group{gap:0}
+button{border:1px solid #858587;color:white;background:transparent;font:600 15px Source,monospace;padding:9px 15px;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:#202020;border-color:var(--gold)}
+button:hover,a:hover{color:var(--violet)}
+button[aria-pressed=true]:hover{background:var(--violet);border-color:var(--violet)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+#play{min-width:88px}
+p{margin:12px 0;max-width:87ch;color:#e5e4e7}
+footer{border-top:1px solid #555;margin-top:20px;padding-top:12px;font-size:14px;color:var(--dim)}
+@media(max-width:700px){
+ body{font-size:14px}
+ header,footer,time{font-size:12px}
+ .title{gap:5px;margin:6px 0 12px}
+ #screen.detail{aspect-ratio:4/5}
+ .tag{left:3%;top:2%}
+ .tag.after{left:3%;top:52%}
+ button{font-size:13px;padding:10px 11px}
+ #play{min-width:64px}
+ .scrub,.controls{gap:7px}
+}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../"><img width="28" src="../../mark.svg" alt="">MicroVoxel Earth</a><nav><a href="../descent/">Descent</a><a href="../#meadow">Stills ↗</a></nav></header>
+<main>
+<div class="title"><h1>Meadow <span>climb</span></h1><span id="height">46.4 m above ground</span></div>
+<div id="screen">
+<video playsinline autoplay muted controls loop preload="auto" poster="poster.jpg" src="meadow-climb.mp4" aria-label="A flight from 46 to 102 metres above wildflowers. Before is on the left and after is on the right."></video>
+<canvas aria-hidden="true"></canvas>
+<span class="tag">BEFORE</span><span class="tag after">AFTER</span>
+</div>
+<div id="player" hidden>
+<div class="scrub"><button id="play">Play</button><input aria-label="Flight time" type="range" min="0" max="7.2" step="0.001" value="0"><time id="elapsed">0.0 / 7.2 s</time></div>
+<div class="controls">
+<div class="group" role="group" aria-label="Playback speed"><button data-rate=".25" aria-pressed="false">¼×</button><button data-rate=".5" aria-pressed="false">½×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+<div class="group" role="group" aria-label="View"><button id="wide" aria-pressed="true">Wide</button><button id="zoom" aria-pressed="false">2× detail</button></div>
+<a href="meadow-climb.mp4">Open MP4 ↗</a>
+</div>
+</div>
+<p>Watch the green between the yellow and purple flowers as the climb slows near <strong>74 m</strong>. Both views follow the same flight. The new filter gives more weight to pixels sampled directly during slow movement.</p>
+<footer>Earth 6.8 · Seed 3744885251 · 6.25 cm voxels · 30 fps<br>
+216 paired frames captured offline with adaptive sampling. Each side shows a matching 960 × 720 crop of a 1280 × 720 frame. No frame interpolation. <a href="meadow-climb.mp4" download>Download video (42 MB)</a></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const video=document.querySelector('video'), canvas=document.querySelector('canvas')
+const ctx=canvas.getContext('2d'), small=matchMedia('(max-width:700px)')
+const play=get('play'), scrub=document.querySelector('input')
+let detail=small.matches
+function paint(seconds){
+ const frame=Math.min(215,Math.floor(seconds*30+.0001))
+ const t=(frame-107.5)/107.5
+ get('height').textContent=(74+2.6*t+25*t**3).toFixed(1)+' m above ground'
+ get('elapsed').textContent=seconds.toFixed(1)+' / 7.2 s'
+ if(!video.seeking) scrub.value=seconds
+ if(!detail || video.readyState<2)return
+ const stacked=small.matches,h=stacked?300:360
+ for(let side=0;side<2;side++){
+  ctx.drawImage(video,240+960*side,360-h/2,480,h,stacked?0:480*side,stacked?h*side:0,480,h)
+ }
+ ctx.fillStyle='#222323'
+ if(stacked)ctx.fillRect(0,h-1,480,2)
+ else ctx.fillRect(479,0,2,h)
+}
+function view(zoom){
+ detail=zoom
+ canvas.width=small.matches?480:960
+ canvas.height=small.matches?600:360
+ get('wide').setAttribute('aria-pressed',!zoom)
+ get('zoom').setAttribute('aria-pressed',zoom)
+ get('screen').classList.toggle('detail',zoom && video.readyState>=2)
+ paint(video.currentTime)
+}
+video.controls=false
+get('player').hidden=false
+get('wide').onclick=()=>view(false)
+get('zoom').onclick=()=>view(true)
+small.onchange=()=>view(detail)
+function toggle(){if(video.paused)video.play().catch(()=>{});else video.pause()}
+get('screen').onclick=play.onclick=toggle
+function status(){play.textContent=video.paused?'Play':'Pause'}
+video.onplay=video.onpause=status
+scrub.oninput=()=>{video.currentTime=Math.min(+scrub.value,7.19)}
+const rates=document.querySelectorAll('[data-rate]')
+rates.forEach(b=>b.onclick=()=>{video.playbackRate=+b.dataset.rate})
+video.onratechange=()=>rates.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rate===video.playbackRate))
+video.onloadeddata=()=>view(detail)
+video.onseeked=()=>paint(video.currentTime)
+if(video.requestVideoFrameCallback){
+ function tick(now,frame){paint(frame.mediaTime);video.requestVideoFrameCallback(tick)}
+ video.requestVideoFrameCallback(tick)
+}else video.ontimeupdate=()=>paint(video.currentTime)
+view(detail)
+status()
+</script>
+</body>
+</html>
