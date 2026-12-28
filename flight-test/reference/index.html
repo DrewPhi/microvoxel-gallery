@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaptive vs 16 samples · MicroVoxel Earth</title>
+<meta name="description" content="Compare the current MicroVoxel renderer with a synchronized 16-sample reference in nine flights. Scrub, slow down or magnify both halves.">
+<link rel="icon" href="../../mark.svg">
+<style>
+@font-face{font-family:Source;src:url(../../media/source-code-pro.ttf);font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--gold:#faff75;--purple:#c3a5ff;--dim:#c7c5ce;--rule:#545359;background:#202022;color:#faf9fb;font:16px/1.55 Source,monospace}
+*{box-sizing:border-box}
+body{max-width:1830px;width:94%;margin:0 auto 42px}
+header,.row,.set,.labels,footer{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between;flex-wrap:wrap;font-size:14px}
+header{border-top:3px solid var(--gold);padding:18px 0}
+a{color:var(--gold);text-underline-offset:4px}
+.brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none;font-weight:750}
+h1{font-size:clamp(1.75rem,3.6vw,3.8rem);margin:0;letter-spacing:-.055em;line-height:1.08}
+h1 span,.labels span:first-child{color:var(--gold)}
+.labels span:last-child{color:var(--purple)}
+#viewer{background:#202022}
+#viewer:fullscreen{display:flex;flex-direction:column;justify-content:center;padding:0 1vw}
+.labels{margin-top:14px;gap:0;line-height:1.25;font-weight:700;font-size:clamp(12px,1.3vw,20px)}
+.labels span{width:50%;padding:7px 0}
+.labels span:last-child{padding-left:10px}
+.labels small{font-weight:450;color:var(--dim);font-size:.75em}
+#screen{position:relative;aspect-ratio:32/9;overflow:hidden;background:#141416;cursor:pointer;user-select:none}
+#screen::after{content:"";position:absolute;left:50%;top:0;height:100%;width:2px;transform:translateX(-50%);background:#202022;pointer-events:none}
+#screen.zoom{cursor:grab;touch-action:none}
+#screen.zoom:active{cursor:grabbing}
+video,canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+canvas{image-rendering:pixelated}
+[hidden]{display:none!important}
+#notice{position:absolute;inset:0;display:grid;place-items:center;background:#19191bbb;z-index:1;text-align:center}
+.row{flex-wrap:wrap;justify-content:space-between}
+.track{margin:10px 0;flex-wrap:nowrap;font-size:14px;color:var(--dim)}
+input{flex:1;min-width:40px;accent-color:var(--gold);cursor:pointer;margin:0;height:32px}
+button,.link{font:600 14px/1.25 Source,monospace;background:transparent;color:#fff;border:1px solid #77757c;padding:10px 13px;cursor:pointer}
+button:hover,.link:hover,a:hover{color:var(--purple);border-color:var(--purple)}
+button[aria-pressed=true],#play{background:var(--gold);border-color:var(--gold);color:#1b1b1f}
+#play{min-width:90px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}
+.set{gap:0}
+.set button+button{margin-left:-1px}
+#tools{justify-content:flex-start;gap:10px 18px}
+#wide{margin-left:auto}
+#scene{font-size:clamp(1.1rem,1.6vw,1.6rem);font-weight:700;margin:0}
+#info{color:var(--dim);font-size:14px}
+.meta{margin:22px 0 12px;padding-top:16px;border-top:1px solid var(--rule)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border-color:var(--rule)}
+nav button[aria-pressed=true]{background:var(--purple);border-color:var(--purple)}
+p{max-width:90ch;color:var(--dim);font-size:14px}
+footer{border-top:1px solid var(--rule);margin-top:20px;padding:14px 0}
+#originals{gap:20px;justify-content:flex-start;margin-top:18px;font-size:14px}
+@media(max-width:800px){
+ header,footer,p,#info,#originals{font-size:12px}
+ header{padding:12px 0}
+ button,.link{font-size:12px;padding:10px}
+ .labels small{display:none}
+ .track{font-size:11px;gap:6px}
+ .labels{margin-top:8px}
+ #tools{gap:6px}
+ #play{min-width:69px}
+ #wide{margin-left:0}
+ .meta{margin-top:14px}
+ #originals{gap:10px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #viewer{max-width:calc((100svh - 146px)*32/9);margin:auto}
+ #viewer:fullscreen{max-width:none;align-items:center;padding:0}
+ #viewer:fullscreen>*{width:min(98vw,calc((100svh - 132px)*32/9))}
+ .track,.labels{margin:0}
+ #tools{gap:5px}
+ button,.link{padding:7px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../"><img src="../../mark.svg" alt="" width="30" height="30">MicroVoxel Earth</a><a href="../">Flight tests ↗</a></header>
+<main>
+<h1>Adaptive <span>vs</span> reference</h1>
+<div id="viewer">
+<div class="labels"><span>Current best <small>Adaptive · meadow</small></span><span>Reference <small>16 samples per pixel</small></span></div>
+<div id="screen">
+<video id="movie" controls loop muted playsinline preload="metadata" src="climb.mp4" aria-label="Current adaptive renderer on the left, sixteen-sample reference on the right"></video>
+<canvas id="crop" width="2560" height="720" hidden aria-hidden="true"></canvas>
+<div id="notice" hidden>Loading both views…</div>
+</div>
+<div class="row track"><span id="position">001 / 216</span><input type="range" id="scrub" min="0" max="215" step="1" value="0" aria-label="Frame"><span id="elapsed">0.00 s</span></div>
+<div class="row" id="tools">
+<div class="set"><button id="play">Play</button><button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button></div>
+<div class="set" aria-label="Speed"><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1">1×</button></div>
+<div class="set" aria-label="Magnification"><button data-zoom="1">Full view</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button></div>
+<button id="patch">Green patch</button><button id="wide" hidden>Fullscreen</button>
+</div>
+</div>
+<div class="row meta"><h2 id="scene">Meadow climb</h2><span id="info"></span></div>
+<nav id="scenes" aria-label="Choose a loop"></nav>
+<p id="hint">On the meadow climb, try Green patch below the tree. Drag either magnified view to pan both sides. Use the arrow keys to step through frames.</p>
+<p>Both sides share one video and the same camera poses. Each half is 1280 × 720. The right side averages a 4 × 4 grid of native rays offline. The clips loop at 30 frames per second at 1×. Playback speed is independent of game performance.</p>
+<div class="row" id="originals"><strong>Lossless frames at 74 m</strong><a href="current.png">Current PNG ↗</a><a href="reference.png">Reference PNG ↗</a></div>
+</main>
+<footer><a id="download" href="climb.mp4" download>Download this comparison ↓</a><a href="../meadow-aa/">Earlier AA experiment ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id), v=$('movie'), canvas=$('crop'), ctx=canvas.getContext('2d');
+const clips=[
+ ['climb','Meadow climb',216,3744885251,1],
+ ['meadow','Slow ascent',32,3744885251,.5],
+ ['glade','Glade walk',32,2715813613,.5],
+ ['bank','Low bank',32,1718846597,.5],
+ ['islands','Island approach',32,3278674121,.5],
+ ['canyon','Canyon',12,2909574360,.25],
+ ['hillside','Wooded hillside',12,257427873,.25],
+ ['flight','High flight',12,3471744084,.25],
+ ['survey','Fast pass',12,3377856598,.25]
+];
+let clip,zoom=1,x=640,y=360,frame=0,drag,rate=1;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+v.controls=false;v.muted=true;
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+function render(t=v.currentTime){
+ if(!clip||v.readyState<2||v.seeking)return;
+ frame=clamp(Math.floor(t*30+.001),0,clip[2]-1);
+ $('position').textContent=String(frame+1).padStart(3,'0')+' / '+clip[2];
+ $('elapsed').textContent=(frame/30).toFixed(2)+' s';
+ $('scrub').value=frame;
+ if(zoom===1)return;
+ let w=1280/zoom,h=720/zoom;
+ x=clamp(x,w/2,1280-w/2);y=clamp(y,h/2,720-h/2);
+ ctx.imageSmoothingEnabled=false;
+ for(let i=0;i<2;i++)ctx.drawImage(v,1280*i+Math.round(x-w/2),Math.round(y-h/2),w,h,1280*i,0,1280,720);
+}
+function animate(_,meta){
+ render(meta.mediaTime);
+ v.requestVideoFrameCallback(animate);
+}
+if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(animate);
+else requestAnimationFrame(function loop(){if(!v.paused)render();requestAnimationFrame(loop)});
+function setZoom(n){
+ zoom=n;
+ if(n===1){x=640;y=360}
+ document.querySelectorAll('[data-zoom]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.zoom===n));
+ $('screen').classList.toggle('zoom',n>1);
+ canvas.hidden=n===1;render();
+}
+function speed(n){
+ rate=n;v.defaultPlaybackRate=n;v.playbackRate=n;
+ document.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rate===n));
+}
+function jump(n){
+ v.pause();frame=clamp(+n,0,clip[2]-1);
+ v.currentTime=(frame+.25)/30;
+}
+function play(){v.play().catch(()=>{$('play').textContent='Play'})}
+function toggle(){if(v.paused)play();else v.pause()}
+function choose(c){
+ clip=c;
+ const [id,title,count,seed,s]=c;
+ $('scene').textContent=title;
+ $('info').textContent=count+' frames · Seed '+seed;
+ $('scrub').max=count-1;
+ $('patch').hidden=!(id==='climb'||id==='meadow');
+ $('download').href=id+'.mp4';
+ $('notice').hidden=false;$('notice').textContent='Loading both views…';
+ for(let b of $('scenes').children)b.setAttribute('aria-pressed',b.dataset.id===id);
+ frame=0;setZoom(1);
+ if(!v.src.endsWith('/'+id+'.mp4')){v.src=id+'.mp4';v.load()}
+ speed(s);
+ if(v.readyState>=2){$('notice').hidden=true;render()}
+ if(!reduced)play();
+}
+for(const c of clips){
+ const b=document.createElement('button');b.textContent=c[1];b.dataset.id=c[0];
+ b.onclick=()=>{if(location.hash==='#'+c[0]){v.currentTime=0;play()}else location.hash=c[0]};
+ $('scenes').append(b);
+}
+function route(){choose(clips.find(c=>c[0]===location.hash.slice(1))||clips[0])}
+window.addEventListener('hashchange',route);
+v.onloadeddata=()=>{$('notice').hidden=true;speed(rate);render()};
+v.onerror=()=>{$('notice').textContent='Video unavailable. Try the MP4 link below.';$('notice').hidden=false};
+v.onplay=()=>{$('play').textContent='Pause'};
+v.onpause=()=>{$('play').textContent='Play'};
+v.onseeked=()=>render();
+$('play').onclick=toggle;
+$('prev').onclick=()=>jump(frame-1);$('next').onclick=()=>jump(frame+1);
+$('scrub').oninput=e=>jump(e.target.value);
+for(let b of document.querySelectorAll('[data-rate]'))b.onclick=()=>speed(+b.dataset.rate);
+for(let b of document.querySelectorAll('[data-zoom]'))b.onclick=()=>setZoom(+b.dataset.zoom);
+$('patch').onclick=()=>{x=1060;y=488;setZoom(4);speed(.25);v.currentTime=(clip[0]==='climb'?84:0)/30;play()};
+const screenBox=$('screen');
+screenBox.onpointerdown=e=>{
+ if(e.button!==0)return;
+ drag={a:e.clientX,b:e.clientY,x,y,moved:false};screenBox.setPointerCapture(e.pointerId);
+};
+screenBox.onpointermove=e=>{
+ if(!drag||zoom===1)return;
+ let dx=e.clientX-drag.a,dy=e.clientY-drag.b;
+ if(Math.hypot(dx,dy)>3)drag.moved=true;
+ const factor=2560/screenBox.clientWidth/zoom;
+ x=drag.x-dx*factor;y=drag.y-dy*factor;render();
+};
+screenBox.onpointerup=()=>{if(drag&&!drag.moved)toggle();drag=null};
+screenBox.onpointercancel=()=>drag=null;
+if(document.fullscreenEnabled){
+ $('wide').hidden=false;
+ $('wide').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('viewer').requestFullscreen();
+ document.onfullscreenchange=()=>{$('wide').textContent=document.fullscreenElement?'Exit':'Fullscreen'};
+}
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(frame+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();toggle()}
+});
+route();
+</script>
+</body>
+</html>
