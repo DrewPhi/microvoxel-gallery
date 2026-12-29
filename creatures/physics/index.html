@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../../mark.svg">
 <meta name="description" content="Eight procedural creature physics films, from a sun conure in flight to a meerkat digging a tunnel. Orbit the original voxel scenes in 3D.">
-<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/creatures/physics/conure-68/case-2.jpg">
 <title>Creature physics · MicroVoxel</title>
 <style>
 :root{color-scheme:dark;--gold:#faff75;--ink:#faf8fd;--lavender:#c3a5ff;--muted:#b6b1c2;--rule:#3d3749}
@@ -16,6 +15,8 @@ header,section,footer,.controls,header div{display:flex;align-items:center;justi
 header{border-bottom:1px solid var(--rule);padding-bottom:18px}
 header strong,nav b,.index{font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.13em;color:var(--gold)}
 header div{gap:11px}
+header div[aria-label]{flex-wrap:wrap;justify-content:flex-start}
+header div[aria-label] a{white-space:nowrap}
 header svg{width:28px}
 a{color:var(--lavender);text-underline-offset:4px;text-decoration:none;font-weight:550}
 a:hover{text-decoration:underline}
@@ -37,7 +38,12 @@ nav small{display:block;color:var(--muted);font-size:12px;margin-top:5px;font-we
 .controls button{width:42px;height:42px;display:grid;place-content:center;border:1px solid #635970;border-radius:50%;font-size:21px}
 footer{border-top:1px solid var(--rule);padding-top:16px;color:var(--muted)}
 footer a{white-space:nowrap}
-[hidden]{display:none}
+#chapters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+#chapters button{border-radius:4px;padding:6px 9px;font-size:13px;color:var(--ink);background:#322f3d}
+#chapters button[aria-current=true]{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+#chapters button:hover{background:#4a4157}
+#chapters time{font:12px monospace;color:var(--lavender);margin-right:6px}
+[hidden],#chapters[hidden]{display:none}
 #missing{color:var(--gold);font-size:14px}
 @media(max-width:900px){
   article{grid-template-columns:100%}
@@ -52,6 +58,7 @@ footer a{white-space:nowrap}
   nav img{width:100%;max-width:none;aspect-ratio:16/9;margin-bottom:6px}
   header a{font-size:12px}header strong{font-size:10px}
   header{flex-wrap:wrap;gap:10px}
+  header div[aria-label]{gap:5px 12px}
   .controls{gap:3px}.controls button{width:32px;height:32px;font-size:17px}
 }
 </style>
@@ -64,12 +71,15 @@ footer a{white-space:nowrap}
 <div aria-label="Earth screenshots">
 <a id="earth" href="conure-earth/flowers.png" hidden>Meadow ↗</a>
 <a id="dunes" href="fox-earth/companions.png" hidden>Dunes ↗</a>
+<a id="wildlife" href="wildlife-earth/wildlife.png" hidden>Wildlife ↗</a>
+<a id="foxes" href="pack-earth/pack.png" hidden>Pack ↗</a>
 <a id="ocean" href="koi-earth/koi.png" hidden>Underwater ↗</a>
 </div>
 </header>
 <article>
 <div>
 <video id="film" playsinline muted autoplay loop controls aria-label="Creature physics film"></video>
+<div id="chapters" role="group" aria-label="Jump to a trial" hidden></div>
 <p id="missing" hidden></p>
 <section>
 <div>
@@ -87,18 +97,19 @@ footer a{white-space:nowrap}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const seed='68';
-for(const id of ['earth','dunes','ocean']){
+const release={"seed":68,"chapters":{"conure":[{"title":"Launch and land","start":0},{"title":"Bank and glide","start":150},{"title":"Perch and release","start":300},{"title":"Wing injury","start":450}],"climber":[{"title":"Pull-up and release","start":0},{"title":"Hands on ground","start":150},{"title":"Hand over hand","start":290},{"title":"Lifting a weight","start":470},{"title":"A floating deck","start":602},{"title":"Fall and get up","start":767}],"koi":[{"title":"Tail propulsion","start":0},{"title":"Dive and rise","start":150},{"title":"Across the current","start":300}],"shore":[{"title":"Into the water","start":0}],"burrow":[{"title":"Tunnel cutaway","start":0},{"title":"Around a bend","start":263}],"pack":[{"title":"Forage together","start":0},{"title":"Scatter from danger","start":150},{"title":"Route around a wall","start":300}],"injury":[{"title":"Weak leg","start":0},{"title":"Three-legged gait","start":111}],"collision":[{"title":"Two moving bodies","start":0}]},"versions":{"conure":"6ca01df69ac8","climber":"a3450f546936","koi":"92af3e33dbf0","shore":"31bc0efe91c9","burrow":"cf9a9138815e","pack":"fd9111cb0288","injury":"7ff9bd330bfb","collision":"8d8457b94885"}};
+const seed=release?.seed||new URLSearchParams(location.search).get('seed')||'68';
+for(const id of ['earth','dunes','wildlife','foxes','ocean']){
  const preview=new Image();
  preview.onload=()=>{$(id).hidden=false};
  preview.src=$(id).href;
 }
 const entries=[
  ['conure','Sun conure','Flight and perching',2,'Watch the feet unload at takeoff, the wings spread for a glide and the bird react when the perch disappears. The final flight reduces power in one wing.'],
- ['climber','Humanoid','Weight and balance',2,'The hands take the load on a bar, on the ground and on two rails. After lifting and releasing a weight, the humanoid balances on a floating deck as the current changes.'],
+ ['climber','Humanoid','Weight and balance',2,'Watch the hands take weight on a bar, two rails and the ground. The last trial releases every joint mid-stride. The humanoid falls, braces, gets up and walks on.'],
  ['koi','Koi','Swimming and current',1,'Tail strokes move the fish through the water. Compare powered swimming with gliding, a dive and a turn across the current.'],
  ['shore','Fox','From land to water','1-end','The fox receives one forward command. As the ground drops away, buoyancy supports its body and the paws propel it through the water.'],
- ['burrow','Meerkat','Excavation',1,'This cutaway hides the near side of the bank. The counter follows actual voxel edits as the meerkat digs through loose soil. Soil removal is accelerated for the study.'],
+ ['burrow','Meerkat','Excavation',1,'See the tunnel in cross section, then follow a turn from overhead. The counter tracks cells the meerkat removes from the bank. Digging is accelerated for this study.'],
  ['pack','Foxes','Steering and contact',2,'Five individually generated foxes forage, scatter from a threat and find their way around a wall using nearby footing and clearance.'],
  ['injury','Meerkat','Adapting to injury','2-end','Compare a weakened leg with a detached one. In the second trial the meerkat stumbles over the loose limb, rights itself and continues walking on three legs.'],
  ['collision','Impact','Two articulated bodies',1,'Two moving rigs meet at 6 m/s relative speed. The first part plays at quarter speed so you can see the contact and how the joints yield.']
@@ -114,30 +125,55 @@ const buttons=entries.map(([key,title,detail,frame],i)=>{
  return button;
 });
 let selected;
-function choose(which){
+function choose(which,chapter=0){
  selected=(which+entries.length)%entries.length;
  const [key,title,detail,frame,caption]=entries[selected];
- const movie=dir(key)+key+'.mp4';
+ const movie=dir(key)+key+'.mp4'+(release?'?v='+release.versions[key]:'');
+ const cuts=release?.chapters[key]||[];
+ const bar=$('chapters'),film=$('film');
+ bar.hidden=cuts.length<2;
+ bar.replaceChildren();
+ const jump=n=>{
+   history.replaceState(null,'','#'+key+(n?'/'+(n+1):''));
+   film.currentTime=(cuts[n]?.start||0)/30;
+   film.play().catch(()=>{});
+ };
+ cuts.forEach(({title,start},n)=>{
+   const b=document.createElement('button'),time=document.createElement('time');
+   time.textContent=Math.floor(start/1800)+':'+String(Math.floor(start/30)%60).padStart(2,'0');
+   b.append(time,title);b.onclick=()=>jump(n);
+   bar.append(b);
+ });
+ film.ontimeupdate=()=>{
+   const frame=film.currentTime*30;
+   Array.from(bar.children).forEach((b,i)=>b.setAttribute('aria-current',String(
+     frame>=cuts[i].start&&(!cuts[i+1]||frame<cuts[i+1].start))));
+ };
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
- history.replaceState(null,'','#'+key);
  $('film').poster=dir(key)+'case-'+frame+'.jpg';
  $('film').src=movie;
  $('film').setAttribute('aria-label',title+' · '+detail);
  $('missing').hidden=true;
- $('missing').textContent='This browser could not play the video. Try the MP4 download below.';
+ $('missing').textContent=release?'Playback failed. Try the MP4 download below.':'Build this film with ./eval visual --creature '+key+' --seed '+seed+' --film';
  $('index').textContent=String(selected+1).padStart(2,'0')+' / 08    ·    '+title.toUpperCase();
  $('title').textContent=detail;
  $('caption').textContent=caption;
  $('lab').href=dir(key)+'index.html';
  $('mp4').href=movie;
- $('film').play().catch(()=>{});
+ film.onloadedmetadata=()=>jump(cuts[chapter]?chapter:0);
+ film.play().catch(()=>{});
 }
 $('film').onerror=()=>{$('missing').hidden=false};
 $('prev').onclick=()=>choose(selected-1);
 $('next').onclick=()=>choose(selected+1);
 $('spec').textContent='Seed '+seed+'   ·   6.25 cm cells   ·   240 physics ticks per second   ·   30 fps playback';
-$('walk').href='../';
-choose(Math.max(0,entries.findIndex(e=>e[0]===location.hash.slice(1))));
+$('walk').href=release?'../':'watch.html?seed='+encodeURIComponent(seed);
+function openLink(){
+ const [requested,trial]=location.hash.slice(1).split('/');
+ choose(Math.max(0,entries.findIndex(e=>e[0]===requested)),Number(trial)-1);
+}
+window.addEventListener('hashchange',openLink);
+openLink();
 </script>
 </body>
 </html>

@@ -516,7 +516,7 @@ window.startLive=()=>{
     title:'Free movement',ground:study.course,x0:0,span:28*study.scale});
   document.querySelectorAll('nav,#toggle,#seek,#rate').forEach(el=>el.style.display='none');
   const help=$('main>small'),bird=study.kind==='conure',fish=study.kind==='koi';
-  help.textContent='W/S   Walk   ·   A/D   Turn   ·   Space/P   Push   ·   K   Knock down   ·   M   Motors   ·   X   Ragdoll   ·   C   Release limb   ·   R   Reset';
+  help.textContent='W/S   Walk   ·   A/D   Turn   ·   Space/P   Push   ·   K   Knock down   ·   M   Motors   ·   X   Fall and recover   ·   C   Release limb   ·   R   Reset';
   const held=new Set();
   if(bird||fish){
     Object.assign(c,{ground:[],tilt:bird?.48:.38,span:bird?51:34,title:bird?'Free flight':'Free swim'});
