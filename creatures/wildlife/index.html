@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wildlife films · MicroVoxel</title>
+<meta name="description" content="Watch a deer take a leaf off a tree, a fox chase meerkats, and conures bank over a meadow. Eleven films from MicroVoxel Earth and its creature simulator.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/creatures/wildlife/browse.jpg">
+<link rel="icon" href="../../mark.svg">
+<link rel="stylesheet" href="wildlife.css">
+<script defer src="player.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../"><img src="../../mark.svg" width="27" height="27" alt="">MicroVoxel</a>
+<nav aria-label="More films"><a href="../physics/">Creature physics</a><a href="../">Movement studies</a></nav>
+</header>
+<main>
+<div class="heading"><h1>Wildlife films</h1><span class="label">Earth 6.8</span></div>
+<div class="cinema">
+<article>
+<video id="film" src="browse.mp4" poster="browse.jpg" muted autoplay loop playsinline controls aria-label="A single bite">
+<a href="browse.mp4">Open the deer film</a>
+</video>
+<div class="toolbar">
+<button id="prev" type="button" aria-label="Previous film">←</button>
+<span id="count">01 / 11</span>
+<button id="next" type="button" aria-label="Next film">→</button>
+<button id="slow" type="button" aria-pressed="false">½ speed</button>
+<a id="direct" href="browse.mp4">MP4 ↗</a>
+</div>
+<div aria-live="polite">
+<div class="title"><h2 id="title">A single bite</h2><span id="seed">Seed 2715813613</span></div>
+<p id="caption">Watch the deer’s nose in the first second. It reaches into the tree and eats a single 6.25 cm leaf voxel.</p>
+</div>
+</article>
+<aside>
+<div class="label">Film index</div>
+<nav id="playlist" aria-label="Wildlife films"></nav>
+<noscript>Enable JavaScript for the film index. The deer film and comparison work without it.</noscript>
+</aside>
+</div>
+<section id="detail">
+<div class="title"><h2>Where the leaf was</h2>
+<label><input type="checkbox" checked> Show marker</label></div>
+<div class="pair">
+<figure><figcaption>Before the bite</figcaption>
+<div class="zoom"><img src="before.png" alt="The leaf just ahead of the deer’s nose"></div></figure>
+<figure><figcaption>After the deer moves away</figcaption>
+<div class="zoom"><img src="after.png" alt="Foliage visible through the gap in the branch"></div></figure>
+</div>
+<p>These are enlarged frames from the same camera. The square marks the center of the leaf. The next layer of foliage is green too, so the gap is subtle.</p>
+<p>Before the bite, the camera ray hit that leaf. After the bite, it passed through the empty cell. The leaf stayed gone when the world was saved and reloaded.</p>
+</section>
+</main>
+<footer><a href="../../">← Back to Earth</a><a href="../../#downloads">Download MicroVoxel ↗</a></footer>
+</body>
+</html>

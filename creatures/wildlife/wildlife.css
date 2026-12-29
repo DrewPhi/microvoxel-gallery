@@ -1,0 +1,66 @@
+@font-face{font-family:Source;src:url(../../media/source-code-pro.ttf);font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--accent:#faff75;--purple:#c3a5ff;--muted:#c2bfc9;--rule:#464449;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{max-width:1400px;width:92%;background:#222323;color:#faf9ff;margin:auto;padding:20px 0}
+header,footer,header nav,.heading,.toolbar,.title,.brand{display:flex;align-items:center;gap:20px}
+header,footer,.title,.heading{justify-content:space-between}
+header{padding:18px 0;border-top:3px solid;border-image:linear-gradient(90deg,var(--accent),white) 1;border-bottom:1px solid var(--rule)}
+footer{margin-top:36px;border-top:1px solid var(--rule);padding:22px 0}
+a,button{color:var(--purple);cursor:pointer;text-decoration:none;font:600 15px/1.4 system-ui,sans-serif}
+a:hover,button:hover,button[aria-pressed=true]{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brand,.label,#count,#seed,figcaption,.duration{font:600 13px/1.45 Source,monospace}
+.brand,.label{color:var(--accent);text-transform:uppercase;letter-spacing:.11em}
+.brand{gap:10px;font-size:16px}
+.heading{margin:22px 0}
+h1,h2,p,figure{margin:0}
+h1{font:650 clamp(32px,4.4vw,62px)/1.15 Source,monospace;letter-spacing:-.065em}
+h2{font-size:clamp(22px,2.3vw,32px);letter-spacing:-.025em;line-height:1.2}
+.cinema{display:grid;grid-template-columns:minmax(0,1fr) minmax(294px,26%);gap:clamp(18px,3vw,48px)}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#111}
+.toolbar{padding:8px 0;border-bottom:1px solid var(--rule);gap:14px}
+button{background:transparent;border:0;padding:0 5px;min-height:37px}
+#prev,#next{font-size:24px;min-width:34px}
+#slow{margin-left:auto}
+.title{margin:20px 0 10px;flex-wrap:wrap;gap:6px 15px}
+#seed,.duration,p{color:var(--muted)}
+p{max-width:76ch;line-height:1.6;margin:8px 0}
+aside{display:flex;flex-direction:column;min-height:0}
+aside .label{margin:0 0 12px}
+#playlist{overflow:auto;height:0;flex:1 1 auto;scrollbar-width:thin;scrollbar-color:#766b87 transparent;padding-right:6px}
+#playlist a{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);padding:11px 7px;color:#f4f3fa;outline-offset:-2px}
+#playlist a:hover,#playlist a[aria-current]{color:var(--accent);background:#323134}
+#playlist a[aria-current]{box-shadow:inset 3px 0 var(--accent)}
+#playlist img{width:31%;height:auto;aspect-ratio:16/9;display:block;object-fit:cover}
+.duration{display:block;font-size:12px;font-weight:400;margin-top:3px}
+#detail{border-top:1px solid var(--rule);margin-top:28px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2%;margin:18px 0}
+figcaption{color:var(--accent);margin-bottom:6px}
+.zoom{aspect-ratio:1.9;position:relative;overflow:hidden}
+.zoom img{position:absolute;left:50%;top:50%;width:1000%;transform:translate(-69.21875%,-42.685185%);image-rendering:pixelated}
+.zoom:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21%;aspect-ratio:1;outline:2px solid var(--accent)}
+#detail:has(input:not(:checked)) .zoom:after{display:none}
+label{cursor:pointer;color:var(--purple);font-size:15px}
+input{accent-color:var(--accent);vertical-align:middle}
+@media(max-width:850px){
+ .cinema{display:block}
+ aside{margin-top:22px}
+ #playlist{display:flex;height:auto;gap:10px;scroll-snap-type:x proximity;padding-bottom:10px}
+ #playlist a{flex:none;width:148px;display:block;padding:7px;scroll-snap-align:start;font-size:14px}
+ #playlist img{width:100%;margin-bottom:6px}
+ header nav{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-width:560px){
+ body{width:94%;padding-top:8px}
+ header{padding:12px 0}
+ header nav{flex-direction:column;align-items:end;gap:6px}
+ header a,footer a,.label{font-size:12px}
+ .brand{font-size:14px;gap:6px}
+ .heading{margin:15px 0;gap:8px}
+ h1{font-size:clamp(24px,7vw,32px)}
+ .toolbar{gap:6px}
+ .toolbar a,#slow,#count{font-size:13px}
+ .title{margin-top:14px}
+ p{font-size:15px}
+ .pair{grid-template-columns:1fr;gap:14px}
+}
