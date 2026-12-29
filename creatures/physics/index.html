@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../mark.svg">
+<meta name="description" content="Eight procedural creature physics films, from a sun conure in flight to a meerkat digging a tunnel. Orbit the original voxel scenes in 3D.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/creatures/physics/conure-68/case-2.jpg">
+<title>Creature physics · MicroVoxel</title>
+<style>
+:root{color-scheme:dark;--gold:#faff75;--ink:#faf8fd;--lavender:#c3a5ff;--muted:#b6b1c2;--rule:#3d3749}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#222323;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1390px,94vw);margin:auto;padding:24px 0}
+header,section,footer,.controls,header div{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px}
+header strong,nav b,.index{font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.13em;color:var(--gold)}
+header div{gap:11px}
+header svg{width:28px}
+a{color:var(--lavender);text-underline-offset:4px;text-decoration:none;font-weight:550}
+a:hover{text-decoration:underline}
+header a,footer{font-size:14px}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(224px,23%);gap:clamp(16px,2.4vw,40px);padding:26px 0}
+video{display:block;aspect-ratio:16/9;width:100%;background:#0e0d11;border-radius:10px}
+h1{font-size:clamp(26px,3.3vw,56px);line-height:1.02;font-weight:680;letter-spacing:-.055em;margin:9px 0}
+p{font-size:clamp(15px,1.2vw,19px);line-height:1.55;color:#ccc6d8;margin:4px 0 12px;max-width:64ch}
+section{margin-top:23px;align-items:flex-start}
+nav{display:grid;align-content:start;gap:6px}
+nav b{margin:1px 0 9px;color:var(--muted)}
+button{border:none;border-radius:7px;font:inherit;color:inherit;background:none;cursor:pointer}
+nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:7px 8px;line-height:1.25;font-size:clamp(14px,1.12vw,18px);font-weight:600}
+nav img{width:34%;max-width:108px;aspect-ratio:16/10;object-fit:cover;border-radius:4px}
+button:hover{background:#292535}
+nav button[aria-pressed=true]{background:#393145;color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+nav small{display:block;color:var(--muted);font-size:12px;margin-top:5px;font-weight:430}
+.controls{margin-top:14px;gap:8px}
+.controls button{width:42px;height:42px;display:grid;place-content:center;border:1px solid #635970;border-radius:50%;font-size:21px}
+footer{border-top:1px solid var(--rule);padding-top:16px;color:var(--muted)}
+footer a{white-space:nowrap}
+[hidden]{display:none}
+#missing{color:var(--gold);font-size:14px}
+@media(max-width:900px){
+  article{grid-template-columns:100%}
+  nav{grid-template-columns:1fr 1fr}
+  nav b{grid-column:1/-1;margin:0}
+  header small{display:none}
+  footer{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:560px){
+  main{padding:14px 0}article{padding:17px 0}section{margin-top:13px;gap:8px}
+  nav button{display:block;padding:8px}
+  nav img{width:100%;max-width:none;aspect-ratio:16/9;margin-bottom:6px}
+  header a{font-size:12px}header strong{font-size:10px}
+  header{flex-wrap:wrap;gap:10px}
+  .controls{gap:3px}.controls button{width:32px;height:32px;font-size:17px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><svg viewBox="0 0 32 34" aria-hidden="true"><path fill="#ffdf74" d="M16 0 31 8 16 16 1 8Z"/><path fill="#c1a8f4" d="M1 10 15 18V34L1 26Z"/><path fill="#9074ce" d="M17 18 31 10V26L17 34Z"/></svg>
+<a href="../../"><strong>MICROVOXEL</strong></a><small> / &nbsp; Creature physics</small></div>
+<div aria-label="Earth screenshots">
+<a id="earth" href="conure-earth/flowers.png" hidden>Meadow ↗</a>
+<a id="dunes" href="fox-earth/companions.png" hidden>Dunes ↗</a>
+<a id="ocean" href="koi-earth/koi.png" hidden>Underwater ↗</a>
+</div>
+</header>
+<article>
+<div>
+<video id="film" playsinline muted autoplay loop controls aria-label="Creature physics film"></video>
+<p id="missing" hidden></p>
+<section>
+<div>
+<div class="index" id="index"></div>
+<h1 id="title"></h1>
+<p id="caption"></p>
+<a id="lab">Explore in 3D ↗</a> &nbsp; &nbsp; <a id="mp4" download>Download MP4 ↓</a>
+</div>
+<div class="controls"><button aria-label="Previous study" id="prev">←</button><button aria-label="Next study" id="next">→</button></div>
+</section>
+</div>
+<nav aria-label="Movement studies"><b>MOTION STUDIES</b></nav>
+</article>
+<footer><span id="spec"></span><a href="../" id="walk">Walking and recovery ↗</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const seed='68';
+for(const id of ['earth','dunes','ocean']){
+ const preview=new Image();
+ preview.onload=()=>{$(id).hidden=false};
+ preview.src=$(id).href;
+}
+const entries=[
+ ['conure','Sun conure','Flight and perching',2,'Watch the feet unload at takeoff, the wings spread for a glide and the bird react when the perch disappears. The final flight reduces power in one wing.'],
+ ['climber','Humanoid','Weight and balance',2,'The hands take the load on a bar, on the ground and on two rails. After lifting and releasing a weight, the humanoid balances on a floating deck as the current changes.'],
+ ['koi','Koi','Swimming and current',1,'Tail strokes move the fish through the water. Compare powered swimming with gliding, a dive and a turn across the current.'],
+ ['shore','Fox','From land to water','1-end','The fox receives one forward command. As the ground drops away, buoyancy supports its body and the paws propel it through the water.'],
+ ['burrow','Meerkat','Excavation',1,'This cutaway hides the near side of the bank. The counter follows actual voxel edits as the meerkat digs through loose soil. Soil removal is accelerated for the study.'],
+ ['pack','Foxes','Steering and contact',2,'Five individually generated foxes forage, scatter from a threat and find their way around a wall using nearby footing and clearance.'],
+ ['injury','Meerkat','Adapting to injury','2-end','Compare a weakened leg with a detached one. In the second trial the meerkat stumbles over the loose limb, rights itself and continues walking on three legs.'],
+ ['collision','Impact','Two articulated bodies',1,'Two moving rigs meet at 6 m/s relative speed. The first part plays at quarter speed so you can see the contact and how the joints yield.']
+];
+const dir=key=>''+key+'-'+seed+'/';
+const buttons=entries.map(([key,title,detail,frame],i)=>{
+ const button=document.createElement('button');
+ const thumb=new Image();thumb.src=dir(key)+'case-'+frame+'.jpg';thumb.alt='';
+ const name=document.createElement('span');name.textContent=title;
+ const info=document.createElement('small');info.textContent=detail;name.append(info);
+ button.append(thumb,name);button.onclick=()=>choose(i);
+ document.querySelector('nav').append(button);
+ return button;
+});
+let selected;
+function choose(which){
+ selected=(which+entries.length)%entries.length;
+ const [key,title,detail,frame,caption]=entries[selected];
+ const movie=dir(key)+key+'.mp4';
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+ history.replaceState(null,'','#'+key);
+ $('film').poster=dir(key)+'case-'+frame+'.jpg';
+ $('film').src=movie;
+ $('film').setAttribute('aria-label',title+' · '+detail);
+ $('missing').hidden=true;
+ $('missing').textContent='This browser could not play the video. Try the MP4 download below.';
+ $('index').textContent=String(selected+1).padStart(2,'0')+' / 08    ·    '+title.toUpperCase();
+ $('title').textContent=detail;
+ $('caption').textContent=caption;
+ $('lab').href=dir(key)+'index.html';
+ $('mp4').href=movie;
+ $('film').play().catch(()=>{});
+}
+$('film').onerror=()=>{$('missing').hidden=false};
+$('prev').onclick=()=>choose(selected-1);
+$('next').onclick=()=>choose(selected+1);
+$('spec').textContent='Seed '+seed+'   ·   6.25 cm cells   ·   240 physics ticks per second   ·   30 fps playback';
+$('walk').href='../';
+choose(Math.max(0,entries.findIndex(e=>e[0]===location.hash.slice(1))));
+</script>
+</body>
+</html>
