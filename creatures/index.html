@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroVoxel · Movement studies</title>
+<link rel="icon" href="../mark.svg">
+<meta name="description" content="Watch a voxel fox, deer, spider and meerkat walk, turn and recover their balance in eight synchronized physics tests.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/creatures/fox.jpg">
+<style>
+@font-face{font-family:Source;src:url(../media/source-code-pro.ttf);font-display:swap}
+header{border-top:3px solid;border-image:linear-gradient(90deg,#faff75,#fff) 1;padding-top:15px}
+header a{font:600 14px Source,monospace;text-decoration:none;color:var(--amber)}
+
+:root {color-scheme:dark; --amber:#faff75; --lilac:#c3a5ff; --muted:#bbb4ca; --edge:#423b53}
+* {box-sizing:border-box}
+body {margin:0; background:#222323; color:#f8f5ff; font:15px system-ui,sans-serif}
+main {width:min(96vw,1520px,max(768px,calc((100vh - 362px)*1.76)));margin:16px auto 16px}
+header,.row,nav,footer,figcaption {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,figcaption {justify-content:space-between}
+header span {font-size:13px;color:var(--muted)}
+strong {font-size:13px;letter-spacing:.16em;color:var(--amber)}
+h1 {margin:4px 0 0;font-size:clamp(22px,2vw,32px);letter-spacing:-.04em}
+nav {margin:16px 0 12px;gap:5px}
+button,select {cursor:pointer;font:inherit;font-size:14px;background:#302b3e;color:inherit;border:1px solid transparent;border-radius:6px;padding:8px 10px}
+button:hover,select:hover {border-color:var(--lilac)}
+button[aria-pressed=true],#play {background:var(--amber);color:#221c28;font-weight:600}
+#play {width:78px}
+#grid {display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+#grid.solo {grid-template-columns:1fr}
+figure {margin:0;background:#2a2b2c;border:1px solid var(--edge);border-radius:10px;overflow:hidden;position:relative}
+video {display:block;width:100%;aspect-ratio:16/9;background:#17151d;cursor:zoom-in}
+.solo video {cursor:zoom-out;max-height:calc(100vh - 298px)}
+figcaption {padding:8px 12px;font-weight:600;gap:6px}
+figcaption a {font-size:13px;font-weight:500;color:var(--lilac);text-decoration:none;padding:3px 4px}
+a:hover {text-decoration:underline}
+figcaption button {padding:3px 7px;font-size:12px}
+footer {padding-top:14px}
+input {accent-color:var(--amber);min-width:75px;flex:1;cursor:pointer}
+output {font:13px monospace;color:var(--amber)}
+small {display:block;margin-top:12px;color:var(--muted)}
+[hidden] {display:none}
+.error {padding:15px;background:#2a1e34;color:#f4cb95;font-size:14px}
+@media(max-width:720px) {
+  main {width:94vw}
+  #grid {grid-template-columns:1fr}
+  footer {gap:5px;position:sticky;bottom:0;padding:10px 0;background:#222323}
+  output {font-size:10px}
+  #play {width:60px}select {padding:7px 4px}
+  nav button {padding:6px 8px;font-size:13px}
+  header span {font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><a href="../">← MICROVOXEL</a><h1>Creature motion</h1></div>
+  <div class="row"><span id="meta"></span><a id="models" style="color:var(--lilac)" href="models.mp4">Watch 360° views ↗</a></div>
+</header>
+<small>Four animals, one movement controller. Foot placement and joint angles respond to the terrain in real time. These recordings use no animation clips.</small>
+<nav aria-label="Jump to a movement"></nav>
+<div id="grid"></div>
+<footer>
+  <button id="play">Play</button>
+  <input id="seek" type="range" min="0" max="28.4" value="0" step="0.033333333" aria-label="Seek all animals">
+  <output>0.0 / 28.4 s</output>
+  <select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+</footer>
+<small>Yellow dots show loaded feet. Click a video to enlarge it. Use Space to pause or resume, and the arrow keys to step by one frame.</small>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+$('#meta').textContent='Seed 68   ·   6.25 cm voxels   ·   240 Hz physics';
+const chapters=[[0,'Walk'],[3.5,'Fast gait'],[6.8,'Ridge'],[10.8,'Shove'],[14.4,'Ice'],[19.6,'Motors off'],[21.8,'Lost footing'],[25,'Turn + skeleton']];
+const grid=$('#grid'),seek=$('#seek'),play=$('#play');
+const tiles=[];
+let playing=false,solo=null;
+function focusOn(tile){
+  solo=solo===tile?null:tile;
+  grid.classList.toggle('solo',!!solo);
+  for(const t of tiles){
+    t.hidden=!!solo&&t!==solo;
+    t.querySelector('button').textContent=solo?'Show all':'Enlarge';
+  }
+}
+for(const name of ['Fox','Deer','Spider','Meerkat']){
+  const slug=name.toLowerCase();
+  const tile=document.createElement('figure');
+  tile.innerHTML='<video playsinline muted preload="none"></video><div class="error" hidden></div><figcaption><span></span><div class="row"><a>Open MP4 ↗</a><button>Enlarge</button></div></figcaption>';
+  tile.querySelector('span').textContent=name;
+  const movie=tile.querySelector('a');
+  movie.href=slug+'.mp4';
+  movie.setAttribute('aria-label','Open '+name+' MP4');
+  const v=tile.querySelector('video');
+  v.poster=slug+'.jpg';
+  v.muted=true;
+  v.onerror=()=>{
+    const e=tile.querySelector('.error');e.hidden=false;
+    e.textContent='Playback failed. Try the direct MP4 link below.';
+  };
+  v.src=movie.href;
+  v.onclick=tile.querySelector('button').onclick=()=>focusOn(tile);
+  tiles.push(tile);grid.appendChild(tile);
+}
+const videos=tiles.map(t=>t.querySelector('video'));
+const ready=()=>videos.filter(v=>!v.error);
+const time=()=>ready()[0]?.currentTime||0;
+function jump(t){
+  t=Math.min(Number(seek.max),Math.max(0,t));
+  for(const v of ready()){if(!v.readyState)v.preload='auto';v.currentTime=t}
+  display(t);
+}
+function pause(){
+  playing=false;
+  for(const v of videos)v.pause();
+  play.textContent='Play';
+}
+async function resume(){
+  if(!ready().length)return;
+  if(time()>=Number(seek.max)-.001)jump(0);
+  const results=await Promise.allSettled(ready().map(v=>v.play()));
+  playing=results.some(r=>r.status==='fulfilled'&&!ready().every(v=>v.paused));
+  play.textContent=playing?'Pause':'Play';
+}
+const tabs=chapters.map(([t,title])=>{
+  const b=document.createElement('button');
+  b.textContent=title;
+  b.onclick=()=>{jump(t);resume()};
+  $('nav').appendChild(b);return b;
+});
+let active=-1;
+function display(t){
+  seek.value=t;
+  $('output').textContent=t.toFixed(1)+' / 28.4 s';
+  let next=0;
+  while(next+1<chapters.length&&t>=chapters[next+1][0])next++;
+  if(active!==next){
+    active=next;tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
+  }
+}
+function sync(){
+  if(playing){
+    const t=time();
+    display(t);
+    const [master,...others]=ready();
+    if(!master||master.ended)pause();
+    else for(const v of others){
+      if(v.readyState>=2&&!v.seeking&&Math.abs(v.currentTime-t)>.15)v.currentTime=t;
+    }
+  }
+  requestAnimationFrame(sync);
+}
+play.onclick=()=>playing?pause():resume();
+seek.oninput=()=>jump(Number(seek.value));
+$('#rate').onchange=e=>{for(const v of videos)v.playbackRate=Number(e.target.value)};
+window.onkeydown=e=>{
+  if(e.target.matches('select,input,button,a'))return;
+  if(e.key===' '){e.preventDefault();play.click()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();pause();jump(time()+(e.key==='ArrowLeft'?-1:1)/30);
+  }
+};
+display(0);sync();
+
+</script>
+</body></html>
