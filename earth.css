@@ -27,7 +27,9 @@ h3{font-size:26px;margin:28px 0 12px}
 p{font-size:16px;max-width:750px;color:#ecebf0}
 .hero p{font-size:clamp(17px,1.4vw,22px);font-weight:600;line-height:1.55;text-shadow:1px 1px black}
 strong{color:var(--violet)}
-.actions{margin-top:34px;gap:26px}
+.actions{margin-top:34px;gap:18px 26px;flex-wrap:wrap}
+.film-links{display:grid;gap:8px}
+.film-links a{justify-content:space-between}
 .button,.systems a:first-of-type{background:var(--yellow);border-color:var(--yellow);color:#201e24}
 .button{padding:13px 20px;box-shadow:5px 5px #a787f8}
 .button:hover,.systems a:hover,.outline:hover,.modes button:hover{background:white;border-color:white;color:var(--ink)}

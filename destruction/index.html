@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construction &amp; destruction · MicroVoxel Earth</title>
+<meta name="description" content="Watch a timber hangar collapse onto a DA62, build a pair of arches and bring down a lookout in MicroVoxel Earth. Three in-engine films with slow motion.">
+<meta property="og:image" content="https://drewphi.github.io/microvoxel-gallery/destruction/hangar.png">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="films.css">
+<script defer src="films.js"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="../"><img src="../mark.svg" width="28" height="28" alt="">MicroVoxel</a>
+<nav aria-label="Earth"><a href="../creatures/wildlife/">Wildlife films</a><a href="../#downloads">Download ↗</a></nav>
+</header>
+<main>
+<h1>Construction <span>&amp;</span> destruction</h1>
+<div class="meta">Earth 6.8 · Seed 44 · 6.25 cm voxels</div>
+<nav class="chapters" aria-label="Chapters">
+<a href="#hangar">01 Hangar</a><a href="#construction">02 Arch</a><a href="#lookout">03 Lookout</a><a href="#controls">Try it yourself ↓</a>
+</nav>
+<section id="hangar">
+<div class="title"><h2><span>01</span> DA62 hangar</h2><a href="hangar.mp4">Open MP4 ↗</a></div>
+<div class="video" data-cue="1.78" data-jump="Jump to blast">
+<video controls muted playsinline loop preload="metadata" poster="hangar.png" src="hangar.mp4" aria-label="The hangar roof falls onto a parked DA62" aria-describedby="hangar-caption"></video>
+</div>
+<p id="hangar-caption">Two seconds in, a charge releases 64 timber panels above a parked plane. Slow the film down and watch the first pieces hit the wings. The falling wood breaks apart, and parts of the aircraft break loose.</p>
+<details>
+<summary>What happened to the 413,696 standing cells?</summary>
+<p>The blast cut out 69,070 cells. Another 64,418 lost support and fell. The remaining 280,208 stayed in place. The engine checked that each original cell belonged to exactly one of those groups.</p>
+</details>
+</section>
+<div class="pair">
+<section id="construction">
+<div class="title"><h2><span>02</span> Timber arch</h2><a href="construction.mp4">Open MP4 ↗</a></div>
+<div class="video" data-cue="8.25" data-jump="Jump to cut">
+<video controls muted playsinline loop preload="metadata" poster="construction.png" src="construction.mp4" aria-label="Building, copying and cutting an arch" aria-describedby="arch-caption"></video>
+</div>
+<p id="arch-caption">Cut a doorway into a timber wall, copy the arch and rotate it. Removing the copy’s footing frees 5,120 cells. The arch tips 26.6° and drops 0.92 m while the original stays upright.</p>
+</section>
+<section id="lookout">
+<div class="title"><h2><span>03</span> Lookout</h2><a href="lookout.mp4">Open MP4 ↗</a></div>
+<div class="video" data-cue="0.55" data-jump="Jump to blast">
+<video controls muted playsinline loop preload="metadata" poster="lookout.png" src="lookout.mp4" aria-label="A small charge cuts the supports of a timber lookout" aria-describedby="lookout-caption"></video>
+</div>
+<p id="lookout-caption">One small charge cuts the supports at the base of a 12,686-cell lookout. Follow the roof as it comes down. The largest piece drops 1.73 m.</p>
+</section>
+</div>
+<section id="controls">
+<h2>Try it yourself</h2>
+<p>Open <a href="../#downloads">MicroVoxel Earth</a> and choose <strong>Build</strong>. Pick <strong>DA62 hangar</strong> or <strong>Timber lookout</strong>, then press <strong>Go</strong>. Click inside the game to capture the mouse.</p>
+<dl>
+<dt><kbd>F4</kbd></dt><dd>Fire the planted charge from outside the cockpit. The hangar charge stays at 125×.</dd>
+<dt><kbd>0</kbd> <kbd>1–7</kbd></dt><dd>Open the builder with zero, then choose a material.</dd>
+<dt><kbd>K</kbd> <kbd>K</kbd></dt><dd>Mark two corners on a face to place a wall. Adjust depth with <kbd>−</kbd> and <kbd>=</kbd>.</dd>
+<dt><kbd>8</kbd> <kbd>U</kbd></dt><dd>Switch between building and cutting with 8. Press U in either mode to bore a 7 × 7 hole to the selected depth.</dd>
+<dt><kbd>C</kbd> <kbd>K</kbd> <kbd>K</kbd></dt><dd>Copy a box of placed blocks. Rotate with <kbd>,</kbd> or <kbd>.</kbd> and stamp with <kbd>K</kbd>.</dd>
+<dt><kbd>Insert</kbd></dt><dd>Save a stamp in an empty slot. Cycle slots with <kbd>End</kbd> and load with <kbd>Home</kbd>.</dd>
+</dl>
+<p>Use <kbd>F5</kbd> and <kbd>F9</kbd> to save and restore the lookout. The hangar starts fresh every time. Saved blueprints work in both scenes.</p>
+</section>
+<section class="notes">
+<h2>About the footage</h2>
+<p>These silent films use scripted cameras and fixed playback at 960 × 540. The hangar clip runs at 60 frames per second and the other two at 30. In separate 720p live tests on a Radeon 760M, the hangar averaged 36–37 FPS. Debris can settle differently each time.</p>
+<a href="https://github.com/DrewPhi/MicroVoxelProceduralGeneration/blob/26cd7b0891a0b706d28b20b8d32800c578ac8c44/frontier/DESTRUCTION_68.md#playable-build-and-final-recordings">Read the timing and physics results ↗</a>
+</section>
+</main>
+<footer><a href="../">← Back to Earth</a><a href="../creatures/physics/">Creature physics ↗</a></footer>
+</body>
+</html>
